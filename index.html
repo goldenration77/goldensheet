@@ -417,6 +417,65 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
 .paper { position: absolute; top: 0; left: 0; transform-origin: top left; border-radius: 2px; box-shadow: 0 2px 4px rgba(16, 24, 40, 0.08), 0 16px 40px rgba(16, 24, 40, 0.18); }
 
 /* Mobile nav + toast */
+
+/* ATS readiness card and report */
+.ats-card { display: flex; align-items: center; gap: 14px; margin: 0 22px 18px; padding: 14px 16px; border: 1px solid #f1e3bd; border-radius: 14px; background: linear-gradient(135deg, #fffaf0 0%, #ffffff 75%); }
+.ats-gauge { position: relative; width: 62px; height: 62px; flex: none; }
+.ats-gauge svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ats-gauge-track, .ats-gauge-fill { fill: none; stroke-width: 5; stroke-linecap: round; }
+.ats-gauge-track { stroke: #f1e3bd; }
+.ats-gauge-fill { stroke: #12b76a; stroke-dasharray: 163.36; stroke-dashoffset: 163.36; transition: stroke-dashoffset 0.35s ease, stroke 0.35s ease; }
+.ats-gauge-number { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; padding-top: 19px; color: #101828; font-size: 19px; font-weight: 750; letter-spacing: -0.03em; line-height: 1; }
+.ats-gauge-number small { margin-left: 1px; font-size: 9px; font-weight: 650; letter-spacing: 0; color: #98a2b3; }
+.ats-card-copy { flex: 1; min-width: 0; }
+.ats-card-eyebrow { font-size: 10px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: #a16207; }
+.ats-card-title { margin-top: 1px; font-size: 15px; font-weight: 750; line-height: 1.25; color: #101828; }
+.ats-card-sub { margin-top: 2px; font-size: 12px; line-height: 1.4; color: #667085; }
+.ats-open { flex: none; height: 36px; padding: 0 12px; font-size: 12.5px; }
+.ats-dialog { width: min(720px, calc(100vw - 28px)); }
+.ats-report-top { display: flex; align-items: center; gap: 16px; padding: 2px 0 6px; }
+.ats-gauge-lg { width: 78px; height: 78px; }
+.ats-gauge-lg .ats-gauge-number { padding-top: 24px; font-size: 24px; }
+.ats-gauge-lg .ats-gauge-number small { font-size: 10px; }
+.ats-report-headline { min-width: 0; }
+.ats-report-headline .ats-card-title { font-family: Georgia, "Times New Roman", serif; font-size: 22px; letter-spacing: -0.01em; }
+.ats-report-headline p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #667085; }
+.ats-breakdown { display: grid; gap: 10px; margin-bottom: 4px; }
+.ats-row-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; font-size: 12.5px; font-weight: 600; color: #344054; }
+.ats-row-score { flex: none; font-weight: 650; color: #667085; font-variant-numeric: tabular-nums; }
+.ats-bar { height: 6px; overflow: hidden; border-radius: 999px; background: #f2f4f7; }
+.ats-bar span { display: block; height: 100%; border-radius: inherit; background: #12b76a; }
+.ats-bar span.mid { background: #d4a017; }
+.ats-bar span.low { background: #f04438; }
+.ats-improve-list, .ats-all-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ats-improve-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #e4e7ec; border-radius: 10px; background: #fff; }
+.ats-improve-dot { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: #fffaeb; color: #b54708; display: grid; place-items: center; font-size: 12px; font-weight: 750; }
+.ats-improve-copy { flex: 1; min-width: 0; }
+.ats-improve-copy strong { display: block; font-size: 12.5px; font-weight: 650; color: #101828; line-height: 1.4; }
+.ats-improve-copy span { display: block; margin-top: 1px; font-size: 12px; line-height: 1.45; color: #667085; }
+.ats-improve-pts { flex: none; font-size: 11px; font-weight: 700; color: #b54708; white-space: nowrap; }
+.ats-ok { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border: 1px solid #a6f4c5; border-radius: 10px; background: #ecfdf3; color: #067647; font-size: 12.5px; line-height: 1.5; }
+.ats-ok strong { font-weight: 700; }
+.ats-all { margin: 10px 0 4px; padding: 9px 12px; border: 1px solid #e4e7ec; border-radius: 10px; background: #fcfcfd; }
+.ats-all summary { cursor: pointer; font-size: 12px; font-weight: 650; color: #344054; }
+.ats-all-checks { gap: 6px; margin-top: 10px; }
+.ats-check { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; line-height: 1.4; color: #475467; }
+.ats-check-label::before { content: "\2713"; display: inline-block; width: 15px; font-weight: 700; color: #067647; }
+.ats-check.fail .ats-check-label::before { content: "\00d7"; color: #b42318; }
+.ats-check-pts { flex: none; color: #98a2b3; font-variant-numeric: tabular-nums; }
+.ats-jd-hint { margin-bottom: 8px; font-size: 12.5px; color: #667085; }
+#atsJd { min-height: 112px; margin-bottom: 0; }
+.ats-match { margin-top: 12px; }
+.ats-match-empty { margin: 0; padding: 10px 12px; border: 1px dashed #d0d5dd; border-radius: 10px; background: #fcfcfd; font-size: 12.5px; line-height: 1.5; color: #667085; }
+.ats-match-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; margin-bottom: 8px; }
+.ats-match-score { font-size: 26px; font-weight: 750; letter-spacing: -0.03em; color: #101828; }
+.ats-match-copy { font-size: 12.5px; color: #667085; }
+.ats-chip-sub { margin: 9px 0 4px; font-size: 10.5px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: #98a2b3; }
+.ats-chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.ats-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid #e4e7ec; border-radius: 999px; background: #fff; color: #475467; font-size: 11px; font-weight: 650; line-height: 1.35; }
+.ats-chip.matched { border-color: #a6f4c5; background: #ecfdf3; color: #067647; }
+.ats-chip.missing { border-color: #fecdca; background: #fef3f2; color: #b42318; }
+.ats-note { margin-top: 12px; font-size: 11px; line-height: 1.5; color: #98a2b3; }
 .mobile-nav { display: none; }
 /* About and Credits dialogs */
 .info-dialog { width: min(580px, calc(100vw - 28px)); max-height: min(86vh, 760px); padding: 0; border: 0; border-radius: 18px; background: #fff; color: #101828; box-shadow: 0 28px 90px rgba(16, 24, 40, 0.38); overflow: hidden; }
@@ -508,6 +567,11 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
   .font-import-row { flex-wrap: wrap; }
   .font-import-row .btn { width: 100%; }
   .build-stamp { margin: 16px 16px 24px; }
+  .ats-card { flex-wrap: wrap; margin: 0 16px 16px; padding: 12px 14px; }
+  .ats-card-copy { flex: 1 1 150px; }
+  .ats-open { width: 100%; }
+  .ats-improve-item { flex-wrap: wrap; }
+  .ats-improve-pts { margin-left: 30px; }
   .topbar { padding: 0 8px; gap: 4px; }
   .brand { gap: 6px; }
   .brand-mark { display: none; }
@@ -572,6 +636,22 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
             <h2>Build your resume</h2>
             <p>Fill in the details and watch the preview update as you type. Your resume is saved in this browser. Nothing is uploaded — Google Fonts are fetched from Google only when you add one.</p>
           </div>
+
+          <section class="ats-card" id="atsCard" aria-labelledby="atsCardTitle">
+            <div class="ats-gauge" id="atsGauge" role="img" aria-label="ATS readiness score">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <circle class="ats-gauge-track" cx="32" cy="32" r="26"></circle>
+                <circle class="ats-gauge-fill" id="atsGaugeFill" cx="32" cy="32" r="26"></circle>
+              </svg>
+              <div class="ats-gauge-number"><span id="atsScore">0</span><small>/100</small></div>
+            </div>
+            <div class="ats-card-copy">
+              <div class="ats-card-eyebrow">ATS readiness</div>
+              <div class="ats-card-title" id="atsCardTitle">Checking…</div>
+              <div class="ats-card-sub" id="atsSummary">Calculating your score</div>
+            </div>
+            <button type="button" class="btn secondary ats-open" id="btnAts" aria-haspopup="dialog" aria-controls="dlgAts">View report</button>
+          </section>
 
           <details class="sec" open>
             <summary>
@@ -676,7 +756,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
             </div>
           </details>
 
-          <p class="build-stamp">SJR's goldensheet · v1.2 · 26 Dec 2026</p>
+          <p class="build-stamp">SJR's goldensheet · v1.3 · 26 Dec 2026</p>
         </div>
 
         <div class="tab-pane" id="pane-design" role="tabpanel" aria-labelledby="tabDesign">
@@ -838,11 +918,12 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
     <h3>What is inside</h3>
     <ul>
       <li>Four A4 templates: Classic, Modern, Executive and Metro</li>
+      <li>ATS readiness score with a breakdown and optional job-description keyword match</li>
       <li>Built-in fonts, Google Fonts, and your own TTF, OTF, WOFF or WOFF2 files</li>
       <li>Autosave in this browser, standalone HTML export, and print-to-PDF</li>
     </ul>
   </div>
-  <div class="info-dialog-foot"><span>SJR's goldensheet &middot; v1.2</span><span>Inspired by Rutherford&rsquo;s gold foil experiment, 1909&ndash;1911</span></div>
+  <div class="info-dialog-foot"><span>SJR's goldensheet &middot; v1.3</span><span>Inspired by Rutherford&rsquo;s gold foil experiment, 1909&ndash;1911</span></div>
 </dialog>
 
 <dialog class="info-dialog" id="dlgCredits" aria-labelledby="creditsTitle">
@@ -864,7 +945,50 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
       <div class="credit-row"><dt>Sample resume</dt><dd>&ldquo;Ananya Sharma&rdquo; is a fictional persona used only to demonstrate the templates.</dd></div>
     </dl>
   </div>
-  <div class="info-dialog-foot"><span>SJR's goldensheet &middot; v1.2</span><span>Thank you for using it.</span></div>
+  <div class="info-dialog-foot"><span>SJR's goldensheet &middot; v1.3</span><span>Thank you for using it.</span></div>
+</dialog>
+
+<dialog class="info-dialog ats-dialog" id="dlgAts" aria-labelledby="atsTitle">
+  <div class="info-dialog-head">
+    <span class="info-dialog-eyebrow">ATS readiness</span>
+    <h2 id="atsTitle">ATS score report</h2>
+    <p class="info-dialog-sub">A local checklist based on common ATS and recruiter checks &mdash; not a score from any specific ATS.</p>
+    <div class="gold-rule" aria-hidden="true"></div>
+    <form method="dialog"><button class="dialog-close" aria-label="Close ATS report" title="Close">&times;</button></form>
+  </div>
+  <div class="info-dialog-body ats-body">
+    <div class="ats-report-top">
+      <div class="ats-gauge ats-gauge-lg" id="atsReportGauge" role="img" aria-label="ATS readiness score">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="ats-gauge-track" cx="32" cy="32" r="26"></circle>
+          <circle class="ats-gauge-fill" id="atsReportFill" cx="32" cy="32" r="26"></circle>
+        </svg>
+        <div class="ats-gauge-number"><span id="atsReportScore">0</span><small>/100</small></div>
+      </div>
+      <div class="ats-report-headline">
+        <div class="ats-card-title" id="atsReportLabel">&mdash;</div>
+        <p id="atsReportSummary"></p>
+      </div>
+    </div>
+
+    <h3>Breakdown</h3>
+    <div class="ats-breakdown" id="atsBreakdown"></div>
+
+    <h3>What to improve</h3>
+    <div id="atsImprovements"></div>
+    <details class="ats-all" id="atsAll">
+      <summary id="atsAllSummary">Show all checks</summary>
+      <ul class="ats-all-checks" id="atsAllChecks"></ul>
+    </details>
+
+    <h3>Job description match</h3>
+    <p class="ats-jd-hint">Paste a job description to compare its keywords with your resume. This does not change your readiness score.</p>
+    <label class="sr-only" for="atsJd">Job description</label>
+    <textarea id="atsJd" rows="5" placeholder="Paste the job description here&hellip;" spellcheck="false"></textarea>
+    <div class="ats-match" id="atsMatch"></div>
+    <p class="ats-note">Keyword matching is a rough guide, not a guarantee. Use the exact terms from the job post only where they truthfully describe your experience.</p>
+  </div>
+  <div class="info-dialog-foot"><span id="atsFoot">SJR's goldensheet &middot; v1.3</span><span>Calculated in your browser &middot; nothing is uploaded</span></div>
 </dialog>
 
 <script>
@@ -875,7 +999,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
    *  Constants & helpers
    * ------------------------------------------------------------------ */
   const STORAGE_KEY = 'folio-resume-v1';
-  const APP_VERSION = '1.2';
+  const APP_VERSION = '1.3';
   const APP_NAME = "SJR's goldensheet";
   const SECTION_KEYS = ['summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'languages'];
   const SECTION_LABELS = {
@@ -925,6 +1049,19 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
   const FONT_DB_NAME = 'folio-resume-fonts';
   const FONT_STORE_NAME = 'faces';
   const MAX_FONT_BYTES = 12 * 1024 * 1024;
+  const ATS_CIRC = 2 * Math.PI * 26;
+  const ATS_CATEGORIES = [
+    { key: 'contact', name: 'Contact & links', max: 10 },
+    { key: 'summary', name: 'Professional summary', max: 10 },
+    { key: 'experience', name: 'Experience & impact', max: 30 },
+    { key: 'skills', name: 'Skills & keywords', max: 15 },
+    { key: 'education', name: 'Education & extras', max: 15 },
+    { key: 'format', name: 'Format & length', max: 20 }
+  ];
+  const ATS_ACTION_VERBS = new Set(('led managed built designed launched shipped created developed implemented improved increased reduced cut grew drove delivered owned ran coordinated partnered collaborated mentored coached hired established introduced streamlined automated optimized optimised transformed scaled secured negotiated analyzed analysed researched tested prototyped redesigned migrated integrated spearheaded directed oversaw achieved exceeded generated boosted saved resolved founded initiated planned organized organised facilitated presented trained supported maintained monitored audited evaluated recommended advised influenced aligned championed pioneered executed produced authored edited published taught volunteered').split(/\s+/));
+  const ATS_STOPWORDS = new Set(('a about above after again against all am an and any are aren as at be because been before being below between both but by can cannot could couldn did didn do does doesn doing don down during each few for from further had hadn has hasn have haven having he her here hers herself him himself his how i if in into is isn it its itself just ll me more most mustn my myself no nor not now of off on once only or other ought our ours ourselves out over own re s same shan she should so some such t than that the their theirs them themselves then there these they this those through to too under until up ve very was wasn we were weren what when where which while who whom why will with won would you your yours yourself yourselves experience years year work working team teams role job position candidate candidates ability able skills skill strong excellent good great including include includes required require requirements preferred plus etc company companies business benefits opportunity opportunities responsibilities responsibility looking seeking join us our will need needs must should have has had using use used new across within also well may many more most other such via per get make made take takes help helps ensure ensuring support supporting manage managing lead leading develop developing developed build building create creating created drive driving deliver delivering delivered achieve achieving achieved partner partnered partnering ship ships shipped shipping present presents presented presenting mentor mentors mentored mentoring designers experiences').split(/\s+/));
+  const ATS_STEM_SPECIAL = { designer: 'design', designers: 'design', development: 'develop', developments: 'develop', manager: 'manag', managers: 'manag', management: 'manag', managing: 'manag', manage: 'manag', managed: 'manag', manages: 'manag', analyst: 'analyt', analysts: 'analyt', analysis: 'analyt', analytics: 'analyt', analytic: 'analyt', analytical: 'analyt' };
+  const ATS_ACRONYMS = { sql: 'SQL', api: 'API', apis: 'APIs', aws: 'AWS', gcp: 'GCP', azure: 'Azure', ui: 'UI', ux: 'UX', seo: 'SEO', sem: 'SEM', html: 'HTML', css: 'CSS', js: 'JS', ts: 'TS', crm: 'CRM', erp: 'ERP', sap: 'SAP', gdpr: 'GDPR', pmp: 'PMP', qa: 'QA', ai: 'AI', ml: 'ML', nlp: 'NLP', 'ci/cd': 'CI/CD', rest: 'REST', graphql: 'GraphQL', saas: 'SaaS', b2b: 'B2B', b2c: 'B2C', kpi: 'KPI', kpis: 'KPIs', roi: 'ROI', bi: 'BI', 'power bi': 'Power BI', excel: 'Excel', figma: 'Figma', react: 'React', python: 'Python', java: 'Java', javascript: 'JavaScript', typescript: 'TypeScript', agile: 'Agile', scrum: 'Scrum', kanban: 'Kanban', devops: 'DevOps', tableau: 'Tableau', 'google analytics': 'Google Analytics', 'node.js': 'Node.js', wcag: 'WCAG', 'a/b': 'A/B' };
   const PAGE_W = 210 * 96 / 25.4;
   const PAGE_H = 297 * 96 / 25.4;
 
@@ -1028,6 +1165,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
       font: 'auto',
       googleFonts: [],
       customFonts: [],
+      jobDescription: '',
       personal: { fullName: '', headline: '', email: '', phone: '', location: '', website: '', linkedin: '' },
       summary: '',
       experience: [newExperience()],
@@ -1050,6 +1188,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
       font: 'auto',
       googleFonts: [],
       customFonts: [],
+      jobDescription: '',
       personal: {
         fullName: 'Ananya Sharma',
         headline: 'Senior Product Designer',
@@ -1111,6 +1250,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
     s.accent = /^#[0-9a-f]{6}$/i.test(raw.accent || '') ? String(raw.accent).toLowerCase() : base.accent;
     s.density = DENSITIES.indexOf(raw.density) >= 0 ? raw.density : base.density;
     s.font = str(raw.font) || 'auto';
+    s.jobDescription = str(raw.jobDescription);
     s.googleFonts = Array.isArray(raw.googleFonts) ? raw.googleFonts.filter((f) => f && typeof f === 'object' && str(f.family) && /^https:\/\//i.test(str(f.href))).map((f) => ({
       id: str(f.id) || 'google:' + (slugify(f.family) || 'font'),
       family: str(f.family),
@@ -1329,6 +1469,25 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
   const fontMsg = $('#fontMsg');
   const fontFile = $('#fontFile');
   const fontLibrary = $('#fontLibrary');
+  const atsCard = $('#atsCard');
+  const atsGauge = $('#atsGauge');
+  const atsGaugeFill = $('#atsGaugeFill');
+  const atsScore = $('#atsScore');
+  const atsCardTitle = $('#atsCardTitle');
+  const atsSummary = $('#atsSummary');
+  const btnAts = $('#btnAts');
+  const dlgAts = $('#dlgAts');
+  const atsReportGauge = $('#atsReportGauge');
+  const atsReportFill = $('#atsReportFill');
+  const atsReportScore = $('#atsReportScore');
+  const atsReportLabel = $('#atsReportLabel');
+  const atsReportSummary = $('#atsReportSummary');
+  const atsBreakdown = $('#atsBreakdown');
+  const atsImprovements = $('#atsImprovements');
+  const atsAllSummary = $('#atsAllSummary');
+  const atsAllChecks = $('#atsAllChecks');
+  const atsJd = $('#atsJd');
+  const atsMatch = $('#atsMatch');
 
   let state;
   let zoom = null;
@@ -1336,6 +1495,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
   let saveTimer = null;
   let toastTimer = null;
   let titleBeforePrint = null;
+  let lastPageCount = 1;
 
   /* ------------------------------------------------------------------ *
    *  Persistence
@@ -1381,6 +1541,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
     const h = paper.offsetHeight;
     if (!h) return;
     const pages = Math.max(1, Math.ceil((h - 1) / PAGE_H));
+    lastPageCount = pages;
     pageText.textContent = pages === 1 ? '1 page' : pages + ' pages';
     pageInfo.classList.toggle('warn', pages > 1);
     pageInfo.title = pages > 1
@@ -1393,6 +1554,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
     applyResume(printRoot, false);
     updatePageInfo();
     fitPreview();
+    renderAts();
     const name = state.personal.fullName.trim();
     document.title = name ? name + ' \u2014 Resume | ' + APP_NAME : APP_NAME + ' \u2014 Resume Studio';
     const isMetro = state.template === 'metro';
@@ -2000,6 +2162,315 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
   }
 
   /* ------------------------------------------------------------------ *
+   *  ATS readiness score and job-description keyword match
+   * ------------------------------------------------------------------ */
+  function atsHasText(value) { return String(value == null ? '' : value).trim().length > 0; }
+  function atsVisible(key) { return state.sections[key] !== false; }
+  function atsSummaryText() { return atsVisible('summary') ? state.summary.trim() : ''; }
+
+  function atsExperienceEntries() {
+    if (!atsVisible('experience')) return [];
+    return state.experience.filter((x) => [x.role, x.company, x.location, x.start, x.end, x.bullets].some(atsHasText));
+  }
+  function atsEducationEntries() {
+    if (!atsVisible('education')) return [];
+    return state.education.filter((x) => [x.degree, x.school, x.location, x.start, x.end, x.score, x.details].some(atsHasText));
+  }
+  function atsProjects() {
+    if (!atsVisible('projects')) return [];
+    return state.projects.filter((x) => [x.name, x.link, x.description].some(atsHasText));
+  }
+  function atsCertifications() {
+    if (!atsVisible('certifications')) return [];
+    return state.certifications.filter((x) => [x.name, x.issuer, x.year].some(atsHasText));
+  }
+  function atsLanguages() {
+    if (!atsVisible('languages')) return [];
+    return state.languages.filter((x) => [x.name, x.level].some(atsHasText));
+  }
+  function atsSkills() {
+    if (!atsVisible('skills')) return [];
+    const seen = Object.create(null);
+    const list = [];
+    state.skills.split(/[,\n]+/).forEach((raw) => {
+      const skill = raw.trim();
+      if (!skill) return;
+      const key = skill.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      list.push(skill);
+    });
+    return list;
+  }
+  function atsSectionHasContent(key) {
+    switch (key) {
+      case 'summary': return atsHasText(atsSummaryText());
+      case 'experience': return atsExperienceEntries().length > 0;
+      case 'education': return atsEducationEntries().length > 0;
+      case 'skills': return atsSkills().length > 0;
+      case 'projects': return atsProjects().length > 0;
+      case 'certifications': return atsCertifications().length > 0;
+      case 'languages': return atsLanguages().length > 0;
+      default: return false;
+    }
+  }
+
+  function atsResumeText() {
+    const p = state.personal;
+    const parts = [p.fullName, p.headline, p.email, p.phone, p.location, p.website, p.linkedin];
+    if (atsVisible('summary')) parts.push(state.summary);
+    atsExperienceEntries().forEach((x) => { parts.push(x.role, x.company, x.location, x.start, x.current ? 'Present' : x.end, linesOf(x.bullets).join(' ')); });
+    atsEducationEntries().forEach((x) => { parts.push(x.degree, x.school, x.location, x.start, x.end, x.score, x.details); });
+    atsSkills().forEach((s) => parts.push(s));
+    atsProjects().forEach((x) => { parts.push(x.name, x.link, x.description); });
+    atsCertifications().forEach((x) => { parts.push(x.name, x.issuer, x.year); });
+    atsLanguages().forEach((x) => { parts.push(x.name, x.level); });
+    return parts.filter(Boolean).join(' ');
+  }
+  function atsEchoText() {
+    const parts = [];
+    atsExperienceEntries().forEach((x) => { parts.push(x.role, x.company, linesOf(x.bullets).join(' ')); });
+    atsProjects().forEach((x) => { parts.push(x.name, x.description); });
+    return parts.filter(Boolean).join(' ');
+  }
+
+  function atsTokens(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9+#.\/\- ]+/g, ' ').split(/\s+/).map((t) => t.replace(/^[-.\/]+|[-.\/]+$/g, '')).filter(Boolean);
+  }
+  function atsStemWord(word) {
+    const w = String(word || '').toLowerCase();
+    if (!/^[a-z]+$/.test(w)) return w;
+    if (Object.prototype.hasOwnProperty.call(ATS_STEM_SPECIAL, w)) return ATS_STEM_SPECIAL[w];
+    if (w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
+    if (w.length > 5 && w.endsWith('ing')) return w.slice(0, -3);
+    if (w.length > 4 && w.endsWith('ed')) return w.slice(0, -2);
+    if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
+    return w;
+  }
+  function atsStemText(text) { return atsTokens(text).map(atsStemWord).join(' '); }
+  function atsHasPhrase(haystack, needle) { return (' ' + haystack + ' ').indexOf(' ' + needle + ' ') !== -1; }
+
+  function atsExtractKeywords(jd) {
+    const segments = String(jd || '').split(/(?:\r?\n)+|[;:!?()\[\]{}]+|,\s+|\.\s+|\.$/).map((seg) => seg.trim()).filter(Boolean);
+    const counts = Object.create(null);
+    const add = (phrase, weight) => { if (phrase) counts[phrase] = (counts[phrase] || 0) + weight; };
+    const usable = (t) => t && t.length >= 2 && t.length <= 40 && !ATS_STOPWORDS.has(t) && (!/^\d/.test(t) || /[a-z]/.test(t));
+    segments.forEach((segment) => {
+      const tokens = atsTokens(segment);
+      for (let i = 0; i < tokens.length; i++) {
+        const t1 = tokens[i];
+        if (!usable(t1)) continue;
+        add(t1, 1);
+        if (i + 1 < tokens.length) {
+          const t2 = tokens[i + 1];
+          if (usable(t2) && t1 !== t2) add(t1 + ' ' + t2, 2.6);
+        }
+        if (i + 2 < tokens.length) {
+          const t2 = tokens[i + 1], t3 = tokens[i + 2];
+          if (usable(t2) && usable(t3) && t1 !== t2 && t2 !== t3) add(t1 + ' ' + t2 + ' ' + t3, 3.4);
+        }
+      }
+    });
+    // Make sure skills already on the resume surface when they appear in the job description.
+    const jdStem = atsStemText(jd);
+    const skills = atsSkills();
+    const skillSet = new Set(skills.map((skill) => skill.toLowerCase()));
+    skills.forEach((skill) => {
+      const st = atsStemText(skill);
+      if (st && atsHasPhrase(jdStem, st)) counts[skill.toLowerCase()] = (counts[skill.toLowerCase()] || 0) + 6;
+    });
+    // Drop generic single words that only occur as part of a multi-word phrase.
+    const multi = Object.keys(counts).filter((phrase) => phrase.indexOf(' ') !== -1);
+    Object.keys(counts).forEach((phrase) => {
+      if (phrase.indexOf(' ') !== -1) return;
+      if (skillSet.has(phrase) || Object.prototype.hasOwnProperty.call(ATS_ACRONYMS, phrase)) return;
+      if (multi.some((m) => atsHasPhrase(m, phrase))) delete counts[phrase];
+    });
+    const scored = Object.keys(counts).map((phrase) => ({ phrase, score: counts[phrase], words: phrase.split(' ').length }))
+      .sort((a, b) => b.score - a.score || b.words - a.words || a.phrase.localeCompare(b.phrase));
+    const selected = [];
+    for (const item of scored) {
+      if (item.phrase.length < 2) continue;
+      if (selected.some((existing) => atsHasPhrase(existing, item.phrase) || atsHasPhrase(item.phrase, existing))) continue;
+      selected.push(item.phrase);
+      if (selected.length >= 20) break;
+    }
+    return selected;
+  }
+
+  function atsDisplayKeyword(phrase) {
+    const lower = String(phrase || '').toLowerCase();
+    const skill = atsSkills().find((s) => s.toLowerCase() === lower);
+    if (skill) return skill;
+    if (Object.prototype.hasOwnProperty.call(ATS_ACRONYMS, lower)) return ATS_ACRONYMS[lower];
+    return lower.split(' ').map((word, i) => {
+      if (Object.prototype.hasOwnProperty.call(ATS_ACRONYMS, word)) return ATS_ACRONYMS[word];
+      if (word.indexOf('.') > 0) return word.split('.').map((part) => part ? part.charAt(0).toUpperCase() + part.slice(1) : part).join('.');
+      return i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+    }).join(' ');
+  }
+
+  function computeAtsMatch() {
+    const jd = (state.jobDescription || '').trim();
+    if (!jd) return null;
+    const keywords = atsExtractKeywords(jd);
+    if (!keywords.length) return { score: null, matched: [], missing: [], total: 0 };
+    const resumeStem = atsStemText(atsResumeText());
+    const matched = [];
+    const missing = [];
+    keywords.forEach((keyword) => {
+      const ks = atsStemText(keyword);
+      if (ks && atsHasPhrase(resumeStem, ks)) matched.push(keyword);
+      else missing.push(keyword);
+    });
+    return { score: Math.round((matched.length / keywords.length) * 100), matched, missing, total: keywords.length };
+  }
+
+  function computeAts() {
+    const checks = [];
+    const add = (category, label, earned, max, tip) => {
+      const value = Math.max(0, Math.min(max, earned));
+      checks.push({ category, label, earned: value, max, passed: value >= max, tip: tip || '' });
+    };
+    const p = state.personal;
+
+    // Contact & links — 10
+    add('contact', 'Name is present', atsHasText(p.fullName) ? 3 : 0, 3, 'Add your full name at the top.');
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.email.trim());
+    add('contact', 'Email address looks valid', emailOk ? 3 : 0, 3, 'Use a valid email such as name@example.com.');
+    const phoneDigits = p.phone.replace(/\D/g, '');
+    add('contact', 'Phone number is present', phoneDigits.length >= 7 ? 2 : 0, 2, 'Add a phone number with country code.');
+    add('contact', 'Location is present', atsHasText(p.location) ? 1 : 0, 1, 'Add your city and country.');
+    add('contact', 'LinkedIn or portfolio link is present', (atsHasText(p.linkedin) || atsHasText(p.website)) ? 1 : 0, 1, 'Add a LinkedIn profile or portfolio link.');
+
+    // Professional summary — 10
+    const summary = atsSummaryText();
+    add('summary', 'Professional summary is present', summary ? 5 : 0, 5, 'Write a 2–3 sentence professional summary.');
+    add('summary', 'Summary is 100–650 characters', summary && summary.length >= 100 && summary.length <= 650 ? 5 : 0, 5, summary.length > 650 ? 'Shorten the summary to 650 characters or fewer.' : 'Expand the summary to at least 100 characters.');
+
+    // Experience & impact — 30
+    const exps = atsExperienceEntries();
+    const rolesOk = exps.filter((x) => atsHasText(x.role) && atsHasText(x.company)).length;
+    add('experience', 'At least one role with a job title and company', exps.length > 0 && rolesOk === exps.length ? 8 : (rolesOk > 0 ? 4 : 0), 8, 'Add a job title and company for every role.');
+    const datedExps = exps.filter((x) => atsHasText(x.start) && (x.current || atsHasText(x.end))).length;
+    add('experience', 'Every role has start and end dates', exps.length > 0 && datedExps === exps.length ? 5 : (datedExps > 0 ? 2 : 0), 5, 'Add a start date and an end date (or “Present”) to every role.');
+    const allBullets = [];
+    exps.forEach((x) => { allBullets.push(...linesOf(x.bullets)); });
+    const rolesWithBullets = exps.filter((x) => linesOf(x.bullets).length >= 2).length;
+    add('experience', 'Every role has at least two bullet points', exps.length > 0 && rolesWithBullets === exps.length ? 4 : (rolesWithBullets > 0 ? 2 : 0), 4, 'Add at least two achievement bullets to every role.');
+    const quantified = allBullets.filter((b) => /\d|%|₹|\$|€|£|\b(?:million|billion|lakh|crore|thousand)\b/i.test(b)).length;
+    add('experience', 'Bullets include numbers or measurable results', quantified >= 2 ? 7 : (quantified === 1 ? 3 : 0), 7, 'Add numbers, percentages or outcomes to at least two bullets.');
+    const actionCount = allBullets.filter((b) => ATS_ACTION_VERBS.has(((b.match(/^[A-Za-z]+/) || [''])[0]).toLowerCase())).length;
+    const actionRatio = allBullets.length ? actionCount / allBullets.length : 0;
+    add('experience', 'Bullets start with strong action verbs', actionRatio >= 0.6 ? 6 : (actionRatio >= 0.3 ? 3 : 0), 6, 'Start most bullets with verbs such as led, built, shipped, improved or reduced.');
+
+    // Skills & keywords — 10
+    const skills = atsSkills();
+    add('skills', 'At least five skills are listed', skills.length >= 5 ? 5 : 0, 5, 'List at least five relevant skills.');
+    add('skills', 'Eight or more skills are listed', skills.length >= 8 ? 5 : 0, 5, 'Add a few more relevant tools or skills.');
+    const echoStem = atsStemText(atsEchoText());
+    const echoed = skills.filter((skill) => { const st = atsStemText(skill); return st && atsHasPhrase(echoStem, st); }).length;
+    add('skills', 'At least four skills also appear in experience or projects', echoed >= 4 ? 5 : 0, 5, 'Use at least four of your listed skills in experience or project bullets.');
+
+    // Education & extras — 15
+    const edus = atsEducationEntries();
+    const eduOk = edus.filter((x) => atsHasText(x.degree) && atsHasText(x.school)).length;
+    add('education', 'Education includes degree and institution', edus.length > 0 && eduOk === edus.length ? 6 : (eduOk > 0 ? 3 : 0), 6, 'Add your degree or programme and institution.');
+    const eduDates = edus.filter((x) => atsHasText(x.start) && atsHasText(x.end)).length;
+    add('education', 'Education includes start and end years', edus.length > 0 && eduDates === edus.length ? 3 : (eduDates > 0 ? 1 : 0), 3, 'Add start and end years to your education.');
+    add('education', 'At least one project is listed', atsProjects().length > 0 ? 2 : 0, 2, 'Add a project that shows relevant work.');
+    add('education', 'At least one certification is listed', atsCertifications().length > 0 ? 2 : 0, 2, 'Add a relevant certification if you have one.');
+    add('education', 'At least one language is listed', atsLanguages().length > 0 ? 2 : 0, 2, 'Add the languages you speak and your proficiency.');
+
+    // Format & length — 15
+    const pages = Math.max(1, lastPageCount || 1);
+    add('format', 'Resume fits on one page', pages === 1 ? 8 : (pages === 2 ? 4 : 0), 8, pages > 1 ? 'Try Compact spacing, or trim a bullet or two, to return to one page.' : '');
+    let bulletAvg = 0, bulletMax = 0;
+    if (allBullets.length) {
+      const counts = allBullets.map((b) => b.split(/\s+/).filter(Boolean).length);
+      bulletAvg = counts.reduce((a, b) => a + b, 0) / counts.length;
+      bulletMax = Math.max(...counts);
+    }
+    add('format', 'Bullets are concise and easy to scan', allBullets.length > 0 && bulletAvg <= 28 && bulletMax <= 45 ? 6 : (allBullets.length > 0 && bulletAvg <= 36 ? 3 : 0), 6, 'Keep bullets to about 1–2 lines (under 28 words on average).');
+    const coreKeys = ['summary', 'experience', 'education', 'skills'];
+    const corePresent = coreKeys.filter(atsSectionHasContent).length;
+    add('format', 'Core sections are present: summary, experience, education and skills', corePresent === 4 ? 4 : (corePresent === 3 ? 1 : 0), 4, 'Add the missing core section' + (corePresent === 3 ? '' : 's') + '.');
+    const anyVisible = ['summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'languages'].some(atsSectionHasContent);
+    add('format', 'Standard section headings are used', anyVisible ? 2 : 0, 2, '');
+
+    const categories = ATS_CATEGORIES.map((cat) => {
+      const list = checks.filter((c) => c.category === cat.key);
+      return { key: cat.key, name: cat.name, earned: list.reduce((sum, c) => sum + c.earned, 0), max: cat.max };
+    });
+    const score = Math.max(0, Math.min(100, categories.reduce((sum, c) => sum + c.earned, 0)));
+    const label = score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 50 ? 'Fair' : 'Needs work';
+    const passedCount = checks.filter((c) => c.passed).length;
+    return { score, label, checks, categories, totalChecks: checks.length, passedCount, improvements: checks.filter((c) => !c.passed) };
+  }
+
+  function atsColor(score) {
+    return score >= 85 ? '#12b76a' : score >= 70 ? '#d4a017' : score >= 50 ? '#f79009' : '#f04438';
+  }
+
+  function atsMatchHTML(match) {
+    if (!match) return '<p class="ats-match-empty">No job description added yet. Paste one above to see which keywords your resume matches.</p>';
+    if (!match.total) return '<p class="ats-match-empty">No clear keywords were found in that job description. Try pasting a longer excerpt.</p>';
+    const matched = match.matched.map((k) => '<span class="ats-chip matched">' + esc(atsDisplayKeyword(k)) + '</span>').join('');
+    const missing = match.missing.map((k) => '<span class="ats-chip missing">' + esc(atsDisplayKeyword(k)) + '</span>').join('');
+    return '<div class="ats-match-top"><span class="ats-match-score">' + match.score + '%</span><span class="ats-match-copy">' + match.matched.length + ' of ' + match.total + ' keywords matched</span></div>' +
+      '<div class="ats-chip-sub">Matched</div><div class="ats-chip-group">' + (matched || '<span class="ats-chip">None yet</span>') + '</div>' +
+      '<div class="ats-chip-sub">Missing from your resume</div>' + (missing ? '<div class="ats-chip-group">' + missing + '</div>' : '<p class="ats-match-copy">No missing keywords from this job description.</p>');
+  }
+
+  function renderAts() {
+    if (!atsCard) return;
+    const result = computeAts();
+    const color = atsColor(result.score);
+    const offset = ATS_CIRC * (1 - result.score / 100);
+    atsScore.textContent = String(result.score);
+    atsGaugeFill.style.stroke = color;
+    atsGaugeFill.style.strokeDashoffset = String(offset);
+    atsGauge.setAttribute('aria-label', 'ATS readiness score ' + result.score + ' out of 100');
+    atsCardTitle.textContent = result.label;
+
+    const jd = (state.jobDescription || '').trim();
+    const match = jd ? computeAtsMatch() : null;
+    const toImprove = result.totalChecks - result.passedCount;
+    let summary = result.passedCount + ' of ' + result.totalChecks + ' checks passed';
+    if (toImprove > 0) summary += ' \u00b7 ' + toImprove + ' to improve';
+    if (match && match.total) summary += ' \u00b7 Job match ' + match.score + '%';
+    atsSummary.textContent = summary;
+
+    atsReportScore.textContent = String(result.score);
+    atsReportFill.style.stroke = color;
+    atsReportFill.style.strokeDashoffset = String(offset);
+    atsReportGauge.setAttribute('aria-label', 'ATS readiness score ' + result.score + ' out of 100');
+    atsReportLabel.textContent = result.label;
+    let reportSummary = result.passedCount + ' of ' + result.totalChecks + ' checks passed. ';
+    if (result.improvements.length) reportSummary += 'Fix ' + result.improvements.length + ' highlighted ' + (result.improvements.length === 1 ? 'item' : 'items') + ' to improve your score.';
+    else reportSummary += 'No failed checks \u2014 tailor your resume to each job description.';
+    atsReportSummary.textContent = reportSummary;
+
+    atsBreakdown.innerHTML = result.categories.map((cat) => {
+      const pct = cat.max ? Math.round((cat.earned / cat.max) * 100) : 0;
+      const cls = pct >= 85 ? '' : (pct >= 50 ? 'mid' : 'low');
+      return '<div class="ats-row"><div class="ats-row-head"><span class="ats-row-name">' + esc(cat.name) + '</span><span class="ats-row-score">' + cat.earned + ' / ' + cat.max + '</span></div><div class="ats-bar"><span class="' + cls + '" style="width:' + pct + '%"></span></div></div>';
+    }).join('');
+
+    if (result.improvements.length) {
+      atsImprovements.innerHTML = '<ul class="ats-improve-list">' + result.improvements.map((c) => '<li class="ats-improve-item"><span class="ats-improve-dot" aria-hidden="true">!</span><div class="ats-improve-copy"><strong>' + esc(c.label) + '</strong><span>' + esc(c.tip) + '</span></div><span class="ats-improve-pts">-' + (c.max - c.earned) + ' pts</span></li>').join('') + '</ul>';
+    } else {
+      atsImprovements.innerHTML = '<div class="ats-ok"><span aria-hidden="true">\u2713</span><span><strong>No failed checks.</strong> Your resume covers the checklist. Add a job description below to check keyword match.</span></div>';
+    }
+
+    atsAllSummary.textContent = 'Show all checks (' + result.totalChecks + ')';
+    atsAllChecks.innerHTML = result.checks.map((c) => '<li class="ats-check ' + (c.passed ? 'pass' : 'fail') + '"><span class="ats-check-label">' + esc(c.label) + '</span><span class="ats-check-pts">' + c.earned + '/' + c.max + '</span></li>').join('');
+
+    if (atsJd && document.activeElement !== atsJd) atsJd.value = state.jobDescription || '';
+    atsMatch.innerHTML = atsMatchHTML(match);
+  }
+
+  /* ------------------------------------------------------------------ *
    *  Design tab
    * ------------------------------------------------------------------ */
   function renderSectionControls() {
@@ -2277,7 +2748,7 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
       const active = $('.tab.active');
       if (active) showTab(active.getAttribute('data-tab'));
     }
-    requestAnimationFrame(() => { updatePageInfo(); fitPreview(); });
+    requestAnimationFrame(() => { updatePageInfo(); fitPreview(); renderAts(); });
   }
 
   function wireTabs() {
@@ -2366,10 +2837,23 @@ input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
     };
     $('#btnAbout').addEventListener('click', () => openInfoDialog(dlgAbout));
     $('#btnCredits').addEventListener('click', () => openInfoDialog(dlgCredits));
-    [dlgAbout, dlgCredits].forEach((dlg) => {
+    $('#btnAts').addEventListener('click', () => {
+      if (atsJd) atsJd.value = state.jobDescription || '';
+      renderAts();
+      openInfoDialog(dlgAts);
+    });
+    [dlgAbout, dlgCredits, dlgAts].forEach((dlg) => {
       if (!dlg) return;
       dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-      dlg.addEventListener('close', () => { const trigger = dlg.id === 'dlgAbout' ? $('#btnAbout') : $('#btnCredits'); if (trigger) trigger.focus(); });
+      dlg.addEventListener('close', () => {
+        const trigger = dlg.id === 'dlgAbout' ? $('#btnAbout') : (dlg.id === 'dlgCredits' ? $('#btnCredits') : $('#btnAts'));
+        if (trigger) trigger.focus();
+      });
+    });
+    if (atsJd) atsJd.addEventListener('input', () => {
+      state.jobDescription = atsJd.value;
+      renderAts();
+      scheduleSave();
     });
 
     fontSelect.addEventListener('change', onFontSelectChange);
