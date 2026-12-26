@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SJR's goldensheet — Resume Studio</title>
+<meta name="description" content="SJR's goldensheet — a private, browser-based resume studio inspired by Rutherford's gold foil experiment.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d9a520'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%232a1c00'%3EAu%3C/text%3E%3C/svg%3E">
+<style id="resumeStyles">
+/* ============ Resume document (shared by preview, print and HTML export) ============ */
+.resume {
+  --accent: #1d4ed8;
+  --accent-strong: #153a9b;
+  --accent-soft: #e9effc;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 15mm 16mm 14mm;
+  background: #ffffff;
+  color: #1c2430;
+  font-family: var(--resume-font, "Segoe UI", "Helvetica Neue", Arial, sans-serif);
+  font-size: 10pt;
+  line-height: 1.43;
+  letter-spacing: 0.002em;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.resume *, .resume *::before, .resume *::after { box-sizing: border-box; }
+.resume :where(h1, h2, h3, p, ul) { margin: 0; padding: 0; }
+.resume ul { list-style: none; }
+.resume a { color: inherit; text-decoration: none; }
+.resume.density-compact { font-size: 9.2pt; line-height: 1.35; }
+.resume.density-roomy { font-size: 10.8pt; line-height: 1.55; }
+
+.r-header { margin-bottom: 4.6mm; }
+.r-name { font-size: 2.55em; line-height: 1.08; font-weight: 700; letter-spacing: -0.015em; color: #141b26; }
+.r-headline { font-size: 1.12em; font-weight: 600; margin-top: 1.2mm; color: var(--accent); }
+.r-contact { display: flex; flex-wrap: wrap; gap: 1.2mm 4mm; font-size: 0.88em; color: #4b5563; }
+
+.r-section { margin-top: 3.6mm; }
+.r-header + .r-section { margin-top: 0; }
+.r-section h2 { font-size: 0.94em; font-weight: 800; line-height: 1.25; margin-bottom: 2.6mm; }
+.r-summary-text { white-space: pre-line; color: #333d4b; }
+
+.r-item { break-inside: avoid; }
+.r-item + .r-item { margin-top: 2.8mm; }
+.r-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; }
+.r-item-main { min-width: 0; }
+.r-item-title { font-size: 1.08em; font-weight: 700; line-height: 1.3; color: #141b26; }
+.r-item-sub { font-size: 0.95em; color: #4b5563; margin-top: 0.4mm; }
+.r-item-dates { flex: none; white-space: nowrap; font-size: 0.86em; color: #6b7280; }
+.r-item-text { margin-top: 1.3mm; color: #374151; white-space: pre-line; }
+.r-project-link { color: var(--accent); font-weight: 600; }
+
+.r-bullets { margin-top: 1.3mm; }
+.r-bullets li { position: relative; padding-left: 4.2mm; margin-top: 1mm; break-inside: avoid; }
+.r-bullets li::before { content: ""; position: absolute; left: 0.5mm; top: 0.62em; width: 1.5mm; height: 1.5mm; border-radius: 50%; background: var(--accent); }
+
+.r-skills { display: flex; flex-wrap: wrap; gap: 1.6mm; }
+.r-skills li { padding: 0.7mm 2.6mm; border-radius: 999px; background: var(--accent-soft); color: #1f2937; font-size: 0.9em; font-weight: 500; border: 1px solid transparent; }
+
+.r-certs { display: block; }
+.r-cert { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; break-inside: avoid; }
+.r-cert + .r-cert { margin-top: 1.6mm; padding-top: 1.6mm; border-top: 1px solid #eef0f3; }
+.r-cert-name { font-weight: 600; color: #1f2937; }
+.r-cert-meta { flex: none; white-space: nowrap; font-size: 0.88em; color: #6b7280; }
+
+.r-langs { display: flex; flex-wrap: wrap; gap: 1.4mm 7mm; }
+.r-lang-name { font-weight: 600; }
+.r-lang-level { color: #6b7280; font-size: 0.9em; margin-left: 1.4mm; }
+
+/* ---------- Classic ---------- */
+.template-classic { font-family: var(--resume-font, Georgia, "Times New Roman", "Noto Serif", serif); color: #1b1b1b; letter-spacing: 0; }
+.template-classic .r-header { text-align: center; padding-bottom: 4mm; border-bottom: 2px solid #1b1b1b; margin-bottom: 5mm; }
+.template-classic .r-name { font-size: 2.5em; font-weight: 700; letter-spacing: 0.01em; color: #111111; }
+.template-classic .r-headline { font-size: 0.95em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: var(--accent-strong); margin-top: 1.8mm; }
+.template-classic .r-contact { justify-content: center; gap: 0.8mm 0; font-size: 0.88em; margin-top: 2.4mm; color: #333333; }
+.template-classic .r-contact li + li::before { content: "\2022"; margin: 0 2.2mm; color: var(--accent); }
+.template-classic .r-section h2 { font-size: 0.92em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #111111; padding-bottom: 1.4mm; border-bottom: 1px solid #c9c9c9; margin-bottom: 2.8mm; position: relative; }
+.template-classic .r-section h2::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 12mm; height: 2px; background: var(--accent); }
+.template-classic .r-summary-text { color: #222222; }
+.template-classic .r-item-sub, .template-classic .r-item-dates { font-style: italic; }
+.template-classic .r-item-dates { color: #4b4b4b; }
+.template-classic .r-item-title { font-size: 1.06em; color: #111111; }
+.template-classic .r-bullets li::before { border-radius: 0; width: 1.3mm; height: 1.3mm; background: var(--accent-strong); }
+.template-classic .r-skills { display: block; }
+.template-classic .r-skills li { display: inline; padding: 0; border: 0; border-radius: 0; background: none; font-size: 1em; font-weight: 400; }
+.template-classic .r-skills li + li::before { content: "\00b7"; margin: 0 1.6mm; color: var(--accent); font-weight: 700; }
+.template-classic .r-lang-level { font-style: italic; }
+.template-classic .r-cert-meta { font-style: italic; }
+
+/* ---------- Modern ---------- */
+.template-modern { padding-top: 18mm; }
+.template-modern::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5mm; background: var(--accent); }
+.template-modern .r-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 5mm 8mm; padding-bottom: 4.5mm; border-bottom: 1px solid #e2e6ec; }
+.template-modern .r-id { min-width: 0; }
+.template-modern .r-name { font-size: 2.75em; font-weight: 800; letter-spacing: -0.025em; color: #111827; }
+.template-modern .r-headline { font-size: 1.15em; font-weight: 600; color: var(--accent); margin-top: 1.4mm; }
+.template-modern .r-contact { display: grid; gap: 1mm; justify-items: end; text-align: right; font-size: 0.86em; color: #4b5563; padding-bottom: 0.8mm; }
+.template-modern .r-section h2 { display: flex; align-items: center; gap: 3mm; font-size: 0.92em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); }
+.template-modern .r-section h2::after { content: ""; flex: 1; height: 1px; background: #dfe4ea; }
+.template-modern .r-item-title { color: #111827; }
+.template-modern .r-item-sub { color: #374151; }
+.template-modern .r-item-dates { color: #6b7280; font-weight: 600; font-size: 0.84em; }
+.template-modern .r-bullets li::before { top: 0.55em; }
+
+/* ---------- Executive ---------- */
+.template-executive { padding-top: 0; font-family: var(--resume-font, "Segoe UI", "Helvetica Neue", Arial, sans-serif); }
+.template-executive .r-header { margin: 0 -16mm 5.2mm; padding: 12mm 16mm 7mm; background: var(--accent-strong); color: #ffffff; border-bottom: 1.6mm solid var(--accent); }
+.template-executive .r-section { margin-top: 3.3mm; }
+.template-executive .r-header + .r-section { margin-top: 0; }
+.template-executive .r-name { color: #ffffff; font-size: 2.6em; font-weight: 700; letter-spacing: 0.005em; }
+.template-executive .r-headline { color: #ffffff; opacity: 0.86; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.86em; font-weight: 600; margin-top: 1.6mm; }
+.template-executive .r-contact { color: rgba(255, 255, 255, 0.9); margin-top: 3.2mm; font-size: 0.84em; gap: 1mm 0; }
+.template-executive .r-contact li + li::before { content: "|"; margin: 0 2.4mm; color: rgba(255, 255, 255, 0.45); }
+.template-executive .r-contact a { color: #ffffff; }
+.template-executive .r-section h2 { font-size: 0.9em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent-strong); border-bottom: 1px solid var(--accent); padding-bottom: 1.2mm; margin-bottom: 2.6mm; }
+.template-executive .r-item-dates { color: var(--accent-strong); font-weight: 700; }
+.template-executive .r-skills li { background: #f4f6f8; border: 1px solid #e1e6ec; border-radius: 2px; color: #1f2937; }
+.template-executive .r-item-title { font-size: 1.08em; }
+.template-executive .r-project-link { color: var(--accent-strong); }
+
+
+/* ---------- Metro ---------- */
+.template-metro {
+  --metro-cyan: #00aeef;
+  --metro-magenta: #d60073;
+  --metro-orange: #d97706;
+  --metro-green: #00a300;
+  --metro-purple: #8a4fd3;
+  --metro-teal: #00aba9;
+  --metro-red: #e51400;
+  padding-top: 19mm;
+  background-color: #001940;
+  background-image: radial-gradient(120% 90% at 100% 0%, #07316f 0%, rgba(7, 49, 111, 0) 58%), linear-gradient(165deg, #001940 0%, #00122e 100%);
+  color: #eaf2ff;
+  font-family: var(--resume-font, "Segoe UI", Tahoma, Verdana, sans-serif);
+}
+.template-metro::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2.4mm; background: linear-gradient(90deg, #00aeef 0 25%, #d60073 25% 50%, #d97706 50% 75%, #00a300 75% 100%); }
+.resume.template-metro.density-compact { font-size: 8.2pt; line-height: 1.28; }
+.resume.template-metro.density-normal { font-size: 8.8pt; line-height: 1.34; }
+.resume.template-metro.density-roomy { font-size: 9.5pt; line-height: 1.44; }
+.template-metro .r-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 3.5mm 8mm; padding-bottom: 3.4mm; border-bottom: 1px solid rgba(255, 255, 255, 0.18); margin-bottom: 4mm; }
+.template-metro .r-id { min-width: 0; }
+.template-metro .r-name { color: #ffffff; font-size: 2.95em; font-weight: 300; letter-spacing: -0.01em; line-height: 1.02; }
+.template-metro .r-headline { color: var(--accent-bright); font-size: 0.86em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2em; margin-top: 1.8mm; }
+.template-metro .r-contact { display: grid; gap: 1.2mm; justify-items: end; text-align: right; font-size: 0.84em; color: #c9d7ec; }
+.template-metro .r-contact li { display: flex; align-items: center; gap: 1.8mm; }
+.template-metro .r-contact li::before { content: ""; width: 1.6mm; height: 1.6mm; flex: none; background: var(--accent-bright); }
+.template-metro .r-contact li:nth-child(2)::before { background: var(--metro-magenta); }
+.template-metro .r-contact li:nth-child(3)::before { background: var(--metro-orange); }
+.template-metro .r-contact li:nth-child(4)::before { background: var(--metro-green); }
+.template-metro .r-contact li:nth-child(5)::before { background: var(--metro-teal); }
+.template-metro .r-contact a { color: #eaf2ff; }
+.template-metro .r-section { margin-top: 3.2mm; }
+.template-metro .r-header + .r-section { margin-top: 0; }
+.template-metro .r-section h2 { display: inline-flex; align-items: center; background: var(--sec, var(--metro-cyan)); color: #ffffff; padding: 1mm 2.8mm 0.9mm; font-size: 0.8em; font-weight: 700; line-height: 1.3; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 2.4mm; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22); }
+.template-metro .r-summary h2 { --sec: var(--metro-cyan); }
+.template-metro .r-experience h2 { --sec: var(--metro-orange); }
+.template-metro .r-education h2 { --sec: var(--metro-green); }
+.template-metro .r-skills h2 { --sec: var(--metro-magenta); }
+.template-metro .r-projects h2 { --sec: var(--metro-purple); }
+.template-metro .r-certifications h2 { --sec: var(--metro-teal); }
+.template-metro .r-languages h2 { --sec: var(--metro-red); }
+.template-metro .r-summary-text { color: #d9e5f7; }
+.template-metro .r-item { background: rgba(255, 255, 255, 0.055); border-left: 1.2mm solid var(--sec, var(--metro-cyan)); padding: 1.5mm 2.8mm 1.7mm; }
+.template-metro .r-experience .r-item { --sec: var(--metro-orange); }
+.template-metro .r-education .r-item { --sec: var(--metro-green); }
+.template-metro .r-projects .r-item { --sec: var(--metro-purple); }
+.template-metro .r-item + .r-item { margin-top: 1.8mm; }
+.template-metro .r-item-title { color: #ffffff; }
+.template-metro .r-item-sub { color: #b9c9e2; }
+.template-metro .r-item-dates { color: var(--accent-bright); font-weight: 600; font-size: 0.82em; }
+.template-metro .r-item-text { color: #d7e3f5; }
+.template-metro .r-bullets { margin-top: 0.9mm; }
+.template-metro .r-bullets li { padding-left: 4mm; margin-top: 0.65mm; color: #e3edfb; }
+.template-metro .r-bullets li::before { border-radius: 0; width: 1.4mm; height: 1.4mm; top: 0.55em; background: var(--sec, var(--metro-cyan)); }
+.template-metro .r-skills { gap: 1.2mm; }
+.template-metro .r-skills li { padding: 0.8mm 2.4mm; border: 0; border-radius: 0; color: #ffffff; font-size: 0.86em; font-weight: 600; background: var(--metro-cyan); }
+.template-metro .r-skills li:nth-child(8n+2) { background: var(--metro-magenta); }
+.template-metro .r-skills li:nth-child(8n+3) { background: var(--metro-orange); }
+.template-metro .r-skills li:nth-child(8n+4) { background: var(--metro-green); }
+.template-metro .r-skills li:nth-child(8n+5) { background: var(--metro-purple); }
+.template-metro .r-skills li:nth-child(8n+6) { background: var(--metro-red); }
+.template-metro .r-skills li:nth-child(8n+7) { background: var(--metro-teal); }
+.template-metro .r-skills li:nth-child(8n+8) { background: #1ba1e2; }
+.template-metro .r-cert { background: rgba(255, 255, 255, 0.055); border-left: 1.2mm solid var(--metro-teal); padding: 1.1mm 2.6mm; }
+.template-metro .r-cert + .r-cert { margin-top: 1.1mm; padding-top: 1.1mm; border-top: 0; }
+.template-metro .r-cert-name { color: #ffffff; }
+.template-metro .r-cert-meta { color: #b9c9e2; }
+.template-metro .r-langs { gap: 1.2mm 2.2mm; }
+.template-metro .r-langs li { padding: 0.8mm 2.4mm; background: rgba(255, 255, 255, 0.07); border-left: 1mm solid var(--metro-red); }
+.template-metro .r-lang-name { color: #ffffff; }
+.template-metro .r-lang-level { color: #b9c9e2; }
+.template-metro .r-project-link { color: var(--accent-bright); }
+
+@media print {
+  .resume { min-height: 0 !important; }
+  .template-metro { min-height: 296.8mm !important; background-image: none !important; background-color: #001940 !important; }
+  .r-item, .r-cert, .r-bullets li { break-inside: avoid; }
+  .r-section h2 { break-after: avoid; }
+}
+</style>
+<style>
+/* ============ App shell ============ */
+:root {
+  --ui-ink: #101828;
+  --ui-muted: #667085;
+  --ui-line: #e4e7ec;
+  --ui-bg: #f7f6f3;
+  --topbar-h: 62px;
+  --mobile-nav-h: 62px;
+  --ui-font: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: var(--ui-font); color: var(--ui-ink); background: var(--ui-bg); -webkit-font-smoothing: antialiased; }
+button, input, textarea { font-family: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.app-shell { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Top bar */
+.topbar { flex: none; height: var(--topbar-h); display: flex; align-items: center; gap: 14px; padding: 0 20px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--ui-line); z-index: 20; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(145deg, #f8dd85 0%, #d9a520 55%, #b47b06 100%); color: #2a1c00; display: grid; place-items: center; font-family: Georgia, "Times New Roman", serif; font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; flex: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(16, 24, 40, 0.18); }
+.brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
+.brand-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #98a2b3; border-left: 1px solid #e9d9ac; padding-left: 10px; white-space: nowrap; }
+.topbar-status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #667085; margin-left: 2px; white-space: nowrap; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #12b76a; box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.14); transition: background 0.2s, box-shadow 0.2s; }
+.topbar-status.saving .status-dot { background: #f79009; box-shadow: 0 0 0 3px rgba(247, 144, 9, 0.16); }
+.topbar-status.error .status-dot { background: #f04438; box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.16); }
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid transparent; font-size: 13px; font-weight: 650; line-height: 1; white-space: nowrap; cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.05s; }
+.btn:active { transform: translateY(1px); }
+.btn svg { flex: none; }
+.btn.primary { background: var(--ui-ink); color: #fff; }
+.btn.primary:hover { background: #1d2939; }
+.btn.secondary { background: #fff; color: var(--ui-ink); border-color: #d0d5dd; }
+.btn.secondary:hover { background: #f9fafb; border-color: #98a2b3; }
+.btn.ghost { background: transparent; color: #344054; border-color: transparent; padding: 0 10px; }
+.btn.ghost:hover { background: #f2f4f7; color: #101828; }
+.btn.danger { background: #fff; color: #b42318; border-color: #fda29b; }
+.btn.danger:hover { background: #fef3f2; }
+.btn:focus-visible, .tab:focus-visible, .tpl-card:focus-visible, .swatch:focus-visible, .seg button:focus-visible, .add-btn:focus-visible, .entry-remove:focus-visible, .arrow-btn:focus-visible, .vis-btn:focus-visible, .zoom button:focus-visible, .mnav-btn:focus-visible { outline: 2px solid #101828; outline-offset: 2px; }
+
+/* Workspace */
+.workspace { flex: 1; min-height: 0; display: flex; }
+.editor-panel { flex: none; width: 462px; max-width: 44vw; min-height: 0; display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--ui-line); }
+.tabs { flex: none; display: flex; gap: 4px; padding: 10px 14px; border-bottom: 1px solid var(--ui-line); background: #fff; }
+.tab { flex: 1; height: 36px; border: 0; border-radius: 9px; background: transparent; color: #667085; font-size: 13px; font-weight: 650; cursor: pointer; }
+.tab:hover { background: #f9fafb; color: #101828; }
+.tab.active { background: #f2f4f7; color: #101828; }
+.panel-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d0d5dd transparent; }
+.panel-scroll::-webkit-scrollbar { width: 10px; }
+.panel-scroll::-webkit-scrollbar-thumb { background: #d0d5dd; border-radius: 10px; border: 3px solid #fff; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+.intro { padding: 22px 22px 14px; }
+.intro h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.2; font-weight: 750; letter-spacing: -0.025em; }
+.intro p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ui-muted); }
+
+/* Accordion sections */
+.sec { border-top: 1px solid #eef0f3; }
+.sec summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 15px 22px; font-size: 14px; font-weight: 650; color: #101828; cursor: pointer; user-select: none; }
+.sec summary::-webkit-details-marker { display: none; }
+.sec summary:hover { background: #fafafa; }
+.sec-num { width: 24px; height: 24px; border-radius: 7px; background: #f2f4f7; color: #667085; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; flex: none; letter-spacing: 0.02em; }
+.sec-hint { margin-left: auto; font-size: 11px; font-weight: 600; color: #98a2b3; }
+.sec-count { margin-left: auto; font-size: 11px; font-weight: 650; color: #667085; background: #f2f4f7; border-radius: 999px; padding: 3px 8px; }
+.sec-count:empty { display: none; }
+.chev { margin-left: auto; color: #98a2b3; flex: none; transition: transform 0.18s ease; }
+.sec-hint + .chev, .sec-count + .chev { margin-left: 0; }
+.sec[open] .chev { transform: rotate(180deg); }
+.sec-body { padding: 2px 22px 22px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; min-width: 0; }
+.field > span { font-size: 12px; font-weight: 600; color: #475467; letter-spacing: 0.005em; }
+.field small { font-size: 11.5px; line-height: 1.4; color: #667085; }
+input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea { width: 100%; border: 1px solid #d0d5dd; border-radius: 9px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; color: #101828; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+textarea { resize: vertical; min-height: 64px; display: block; }
+input::placeholder, textarea::placeholder { color: #98a2b3; }
+input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus, input[type="url"]:focus, textarea:focus { border-color: #101828; box-shadow: 0 0 0 3px rgba(16, 24, 40, 0.08); }
+input:disabled { background: #f2f4f7; color: #98a2b3; cursor: not-allowed; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.grid-3 { display: grid; grid-template-columns: 1.6fr 1fr 0.7fr; gap: 0 12px; }
+.check-field { display: flex; align-items: center; gap: 8px; height: 40px; margin-top: 24px; font-size: 12.5px; font-weight: 600; color: #475467; cursor: pointer; user-select: none; }
+.check-field input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: #101828; cursor: pointer; }
+
+.entry { position: relative; border: 1px solid #e4e7ec; border-radius: 12px; padding: 10px 14px 2px; margin-bottom: 12px; background: #fcfcfd; }
+.entry-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.entry-index { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; color: #98a2b3; }
+.entry-remove { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: #98a2b3; cursor: pointer; }
+.entry-remove:hover { background: #fee4e2; color: #b42318; }
+.add-btn { width: 100%; height: 40px; border: 1px dashed #c4cad4; border-radius: 10px; background: #fff; color: #344054; font-size: 13px; font-weight: 650; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.add-btn:hover { border-color: #101828; background: #f9fafb; }
+.build-stamp { margin: 18px 22px 26px; font-size: 11px; line-height: 1.5; color: #98a2b3; text-align: center; }
+
+/* Design tab */
+.design-block { padding: 20px 22px; border-bottom: 1px solid #eef0f3; }
+.design-block h3 { margin: 0 0 5px; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: #101828; }
+.design-hint { margin: 0 0 12px; font-size: 12px; line-height: 1.45; color: var(--ui-muted); }
+.tpl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tpl-card { --accent: #1d4ed8; --accent-strong: #153a9b; position: relative; display: flex; flex-direction: column; gap: 8px; padding: 7px 7px 9px; border: 1px solid #e4e7ec; border-radius: 12px; background: #fff; cursor: pointer; text-align: left; transition: border-color 0.15s, box-shadow 0.15s; }
+.tpl-card:hover { border-color: #98a2b3; }
+.tpl-card.selected { border-color: #101828; box-shadow: 0 0 0 2px #101828; }
+.tpl-card.selected::after { content: "\2713"; position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%; background: #101828; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; }
+.tpl-label { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 2px; font-size: 12px; font-weight: 650; color: #101828; }
+.tpl-tag { font-size: 9.5px; font-weight: 600; color: #98a2b3; letter-spacing: 0.02em; }
+.tpl-thumb { display: flex; flex-direction: column; height: 148px; border: 1px solid #e4e7ec; border-radius: 7px; overflow: hidden; background: #fff; }
+.tt-head { display: flex; flex-direction: column; gap: 5px; padding: 14px 11px 8px; border-bottom: 1px solid #eaecf0; }
+.tt-name { display: block; width: 58%; height: 8px; border-radius: 2px; background: #101828; }
+.tt-role { display: block; width: 40%; height: 4px; border-radius: 2px; background: var(--accent); opacity: 0.85; }
+.tt-body { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px 10px; flex: 1; }
+.tt-sec { display: block; width: 32%; height: 4px; border-radius: 2px; background: var(--accent); margin-top: 2px; }
+.tt-line { display: block; width: 100%; height: 3px; border-radius: 2px; background: #e4e7ec; }
+.tt-line.short { width: 70%; }
+.tpl-card[data-template="classic"] .tt-head { align-items: center; border-bottom: 2px solid #101828; }
+.tpl-card[data-template="classic"] .tt-name { width: 62%; background: #101828; }
+.tpl-card[data-template="classic"] .tt-role { width: 44%; background: #98a2b3; opacity: 1; }
+.tpl-card[data-template="classic"] .tt-sec { background: #344054; width: 38%; }
+.tpl-card[data-template="modern"] .tt-head { border-top: 5px solid var(--accent); padding-top: 11px; }
+.tpl-card[data-template="modern"] .tt-name { width: 70%; }
+.tpl-card[data-template="executive"] .tt-head { background: var(--accent-strong); border-bottom: 2px solid var(--accent); }
+.tpl-card[data-template="executive"] .tt-name { width: 64%; background: #fff; }
+.tpl-card[data-template="executive"] .tt-role { background: rgba(255, 255, 255, 0.65); opacity: 1; }
+.tpl-card[data-template="executive"] .tt-sec { background: var(--accent-strong); }
+.tpl-card[data-template="metro"] .tpl-thumb { background: #001940; border-color: #001940; }
+.tpl-card[data-template="metro"] .tt-head { position: relative; padding-top: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+.tpl-card[data-template="metro"] .tt-head::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #00aeef 0 25%, #d60073 25% 50%, #d97706 50% 75%, #00a300 75% 100%); }
+.tpl-card[data-template="metro"] .tt-name { width: 68%; height: 9px; background: #ffffff; }
+.tpl-card[data-template="metro"] .tt-role { width: 46%; background: #00aeef; opacity: 1; }
+.tpl-card[data-template="metro"] .tt-body { gap: 5px; }
+.tpl-card[data-template="metro"] .tt-sec { width: 38%; height: 7px; border-radius: 0; background: #00aeef; }
+.tpl-card[data-template="metro"] .tt-sec:nth-child(5) { background: #d60073; }
+.tpl-card[data-template="metro"] .tt-line { height: 4px; border-radius: 0; background: rgba(255, 255, 255, 0.18); }
+
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.swatch { position: relative; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: var(--c, #1d4ed8); box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.12) inset; flex: none; }
+.swatch:hover { transform: scale(1.06); }
+.swatch.selected { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #101828; }
+.swatch.custom { background: #fff; border: 1px dashed #98a2b3; display: grid; place-items: center; color: #475467; font-size: 17px; line-height: 1; overflow: hidden; }
+.swatch.custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.swatch.custom.custom-on { border-style: solid; border-color: #101828; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #101828; }
+.swatch.custom.custom-on span { display: none; }
+
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 10px; background: #f2f4f7; }
+.seg button { height: 34px; border: 0; border-radius: 8px; background: transparent; font-size: 12.5px; font-weight: 650; color: #475467; cursor: pointer; }
+.seg button.selected { background: #fff; color: #101828; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1); }
+
+.sec-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sec-row { display: flex; align-items: center; gap: 5px; padding: 6px 7px 6px 12px; border: 1px solid #e4e7ec; border-radius: 10px; background: #fff; }
+.sec-row-name { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: #101828; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec-row.is-hidden .sec-row-name { color: #98a2b3; text-decoration: line-through; }
+.arrow-btn { width: 28px; height: 28px; flex: none; border: 1px solid #e4e7ec; border-radius: 7px; background: #fff; color: #475467; font-size: 14px; line-height: 1; cursor: pointer; }
+.arrow-btn:hover:not(:disabled) { background: #f9fafb; border-color: #98a2b3; }
+.arrow-btn:disabled { opacity: 0.35; cursor: default; }
+.vis-btn { flex: none; min-width: 60px; height: 28px; padding: 0 9px; border: 1px solid #d0d5dd; border-radius: 999px; background: #fff; color: #344054; font-size: 11px; font-weight: 700; cursor: pointer; }
+.vis-btn[aria-pressed="false"] { background: #f2f4f7; border-color: #e4e7ec; color: #98a2b3; }
+.data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Typeface controls */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.select { width: 100%; height: 42px; padding: 0 36px 0 12px; border: 1px solid #d0d5dd; border-radius: 9px; background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; font-size: 13.5px; font-weight: 600; color: #101828; cursor: pointer; appearance: none; -webkit-appearance: none; outline: none; }
+.select:focus { border-color: #101828; box-shadow: 0 0 0 3px rgba(16, 24, 40, 0.08); }
+.font-preview { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; padding: 12px 14px; border: 1px solid #e4e7ec; border-radius: 10px; background: #f9fafb; min-width: 0; }
+.font-preview-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #98a2b3; }
+.font-preview-sample { font-size: 19px; line-height: 1.35; color: #101828; overflow-wrap: anywhere; }
+.font-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.font-quick button { height: 28px; padding: 0 10px; border: 1px solid #e4e7ec; border-radius: 999px; background: #fff; color: #344054; font-size: 11.5px; font-weight: 650; cursor: pointer; }
+.font-quick button:hover:not(:disabled) { border-color: #98a2b3; background: #f9fafb; }
+.font-quick button:disabled { opacity: 0.55; cursor: wait; }
+.font-quick button.added { border-color: #a6f4c5; background: #ecfdf3; color: #067647; }
+.font-quick button.selected { border-color: #101828; background: #101828; color: #fff; }
+.font-import-row { display: flex; align-items: flex-end; gap: 8px; margin-top: 14px; }
+.font-import-row .btn { height: 40px; flex: none; }
+.font-msg { min-height: 18px; margin-top: 8px; font-size: 12px; line-height: 1.45; color: #667085; overflow-wrap: anywhere; }
+.font-msg.success { color: #067647; }
+.font-msg.error { color: #b42318; }
+.font-msg.warning { color: #b54708; }
+.font-msg.loading { color: #475467; }
+.font-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 8px; }
+.upload-btn { position: relative; overflow: hidden; height: 38px; cursor: pointer; }
+.upload-btn input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.font-note { font-size: 11px; line-height: 1.4; color: #98a2b3; }
+.font-library { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.font-library:empty { display: none; }
+.font-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 11px; border: 1px solid #e4e7ec; border-radius: 9px; background: #fff; }
+.font-item-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.font-item-main strong { font-size: 12.5px; font-weight: 650; color: #101828; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.font-item-main span { font-size: 10.5px; color: #98a2b3; }
+.font-remove { flex: none; height: 28px; padding: 0 9px; border: 1px solid #e4e7ec; border-radius: 7px; background: #fff; color: #667085; font-size: 11px; font-weight: 650; cursor: pointer; }
+.font-remove:hover { border-color: #fda29b; background: #fef3f2; color: #b42318; }
+
+
+/* Stage */
+.stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; background-color: #e9e6df; background-image: radial-gradient(rgba(16, 24, 40, 0.1) 1px, transparent 1.2px); background-size: 20px 20px; }
+.stage-bar { flex: none; height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 18px; background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(16, 24, 40, 0.08); }
+.page-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(16, 24, 40, 0.1); background: #fff; font-size: 12px; font-weight: 650; color: #344054; white-space: nowrap; }
+.page-dot { width: 6px; height: 6px; border-radius: 50%; background: #12b76a; flex: none; }
+.page-pill.warn { color: #b54708; border-color: #fedf89; background: #fffaeb; }
+.page-pill.warn .page-dot { background: #f79009; }
+.zoom { display: flex; align-items: center; gap: 4px; }
+.zoom button { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid rgba(16, 24, 40, 0.12); border-radius: 7px; background: #fff; color: #344054; font-size: 15px; line-height: 1; cursor: pointer; }
+.zoom button:hover { background: #f9fafb; }
+.zoom .zoom-fit { width: auto; padding: 0 9px; font-size: 11px; font-weight: 650; }
+.zoom-label { min-width: 42px; text-align: center; font-size: 11px; font-weight: 650; color: #475467; font-variant-numeric: tabular-nums; }
+.stage-scroll { flex: 1; min-height: 0; overflow: auto; padding: 30px 24px 70px; }
+.paper-holder { position: relative; margin: 0 auto; }
+.paper { position: absolute; top: 0; left: 0; transform-origin: top left; border-radius: 2px; box-shadow: 0 2px 4px rgba(16, 24, 40, 0.08), 0 16px 40px rgba(16, 24, 40, 0.18); }
+
+/* Mobile nav + toast */
+.mobile-nav { display: none; }
+/* About and Credits dialogs */
+.info-dialog { width: min(580px, calc(100vw - 28px)); max-height: min(86vh, 760px); padding: 0; border: 0; border-radius: 18px; background: #fff; color: #101828; box-shadow: 0 28px 90px rgba(16, 24, 40, 0.38); overflow: hidden; }
+.info-dialog::backdrop { background: rgba(16, 24, 40, 0.56); backdrop-filter: blur(3px); }
+.info-dialog[open] { display: flex; flex-direction: column; animation: dialogIn 0.18s ease-out; }
+@keyframes dialogIn { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+.info-dialog-head { position: relative; flex: none; padding: 24px 24px 18px; background: linear-gradient(135deg, #fffaf0 0%, #ffffff 72%); border-bottom: 1px solid #f1e3bd; }
+.info-dialog-eyebrow { display: block; font-size: 10.5px; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; color: #a16207; }
+.info-dialog h2 { margin: 6px 0 4px; padding-right: 38px; font-family: Georgia, "Times New Roman", serif; font-size: 27px; line-height: 1.15; letter-spacing: -0.02em; color: #101828; }
+.info-dialog-sub { margin: 0; font-size: 13px; line-height: 1.45; color: #667085; }
+.gold-rule { width: 46px; height: 3px; margin-top: 12px; border-radius: 2px; background: linear-gradient(90deg, #f6d365, #d4a017); }
+.dialog-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border: 1px solid #e4e7ec; border-radius: 50%; background: #fff; color: #475467; font-size: 20px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.dialog-close:hover { background: #f9fafb; border-color: #98a2b3; color: #101828; }
+.info-dialog-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 22px; font-size: 13.5px; line-height: 1.62; color: #344054; scrollbar-width: thin; scrollbar-color: #d0d5dd transparent; }
+.info-dialog-body p { margin: 0 0 12px; }
+.info-dialog-body p:last-child { margin-bottom: 0; }
+.info-dialog-body strong { color: #101828; font-weight: 650; }
+.info-dialog-body h3 { margin: 18px 0 8px; font-size: 11.5px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: #a16207; }
+.info-dialog-body ul { margin: 0 0 4px; padding-left: 18px; }
+.info-dialog-body li { margin-bottom: 6px; }
+.credit-list { display: grid; gap: 0; margin: 0; }
+.credit-row { display: grid; grid-template-columns: 132px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid #f2f4f7; }
+.credit-row:first-child { padding-top: 0; }
+.credit-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.credit-row dt { margin: 0; padding-top: 2px; font-size: 10.5px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: #98a2b3; }
+.credit-row dd { margin: 0; font-size: 13px; line-height: 1.55; color: #344054; }
+.info-dialog-foot { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 12px 24px 15px; border-top: 1px solid #eef0f3; background: #fcfcfd; font-size: 11px; line-height: 1.4; color: #98a2b3; }
+@media (max-width: 520px) {
+  .info-dialog-head { padding: 20px 18px 14px; }
+  .info-dialog h2 { font-size: 23px; }
+  .info-dialog-body { padding: 16px 18px 18px; font-size: 13px; }
+  .credit-row { grid-template-columns: 1fr; gap: 2px; padding: 9px 0; }
+  .info-dialog-foot { padding: 10px 18px 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .info-dialog[open] { animation: none; }
+}
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); max-width: min(92vw, 440px); padding: 11px 16px; border-radius: 10px; background: #101828; color: #fff; font-size: 12.5px; font-weight: 550; line-height: 1.4; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 1000; box-shadow: 0 10px 30px rgba(16, 24, 40, 0.25); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Print: only the resume document goes to the printer */
+#printRoot { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { margin: 0 !important; padding: 0 !important; height: auto !important; background: #fff !important; overflow: visible !important; }
+  html.theme-metro, body.theme-metro { background: #001940 !important; }
+  body > .app-shell { display: none !important; }
+  .toast, .info-dialog { display: none !important; }
+  .info-dialog::backdrop { display: none !important; }
+  #printRoot { display: block !important; }
+  #printRoot .resume { width: 210mm !important; min-height: 0 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  :root { --topbar-h: 56px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand-sub, .topbar-status { display: none; }
+  .brand-name { font-size: 16px; }
+  .brand-mark { width: 29px; height: 29px; font-size: 12px; }
+  .btn.ghost { width: 36px; padding: 0; }
+  .btn.ghost .btn-label { display: none; }
+  .btn { height: 36px; padding: 0 11px; font-size: 12.5px; }
+  .btn .btn-long { display: none; }
+  .workspace { display: flex; }
+  .editor-panel { flex: 1 1 auto; width: 100%; max-width: none; height: auto; border-right: 0; }
+  .stage { flex: 1 1 auto; }
+  .tabs { display: none; }
+  .workspace.view-content .stage, .workspace.view-design .stage { display: none; }
+  .workspace.view-preview .editor-panel { display: none; }
+  .mobile-nav { display: grid; grid-template-columns: repeat(3, 1fr); flex: none; height: var(--mobile-nav-h); background: rgba(255, 255, 255, 0.97); border-top: 1px solid var(--ui-line); z-index: 30; }
+  .mnav-btn { position: relative; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 650; color: #98a2b3; cursor: pointer; }
+  .mnav-btn svg { width: 19px; height: 19px; }
+  .mnav-btn.active { color: #101828; }
+  .mnav-btn.active::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: #101828; }
+  .stage-scroll { padding: 18px 14px 60px; }
+  .stage-bar { padding: 0 12px; }
+  .toast { bottom: calc(var(--mobile-nav-h) + 14px); }
+}
+@media (max-width: 420px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .check-field { margin-top: 0; margin-bottom: 10px; }
+  .sec-body { padding: 2px 16px 18px; }
+  .sec summary { padding: 14px 16px; }
+  .intro { padding: 18px 16px 12px; }
+  .intro h2 { font-size: 20px; }
+  .design-block { padding: 18px 16px; }
+  .font-import-row { flex-wrap: wrap; }
+  .font-import-row .btn { width: 100%; }
+  .build-stamp { margin: 16px 16px 24px; }
+  .topbar { padding: 0 8px; gap: 4px; }
+  .brand { gap: 6px; }
+  .brand-mark { display: none; }
+  .brand-name { font-size: 14px; }
+  .btn { padding: 0 8px; gap: 4px; }
+  .btn.ghost { width: 32px; height: 34px; }
+  #btnHtml, #btnPdf { height: 34px; font-size: 12px; }
+  .topbar-actions { gap: 4px; }
+  .stage-scroll { padding: 14px 10px 56px; }
+  .tpl-thumb { height: 132px; }
+}
+@media (max-width: 340px) {
+  .topbar { padding: 0 6px; gap: 3px; }
+  .brand-name { font-size: 12.5px; }
+  .btn.ghost { width: 30px; height: 32px; }
+  #btnHtml, #btnPdf { height: 32px; padding: 0 6px; gap: 3px; font-size: 11.5px; }
+  .topbar-actions { gap: 3px; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">Au</span>
+      <span class="brand-name">SJR's goldensheet</span>
+      <span class="brand-sub">Resume Studio</span>
+    </div>
+    <div class="topbar-status" id="saveWrap" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="saveStatus">Saved</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn ghost" id="btnAbout" title="About SJR's goldensheet" aria-label="About SJR's goldensheet" aria-haspopup="dialog" aria-controls="dlgAbout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span class="btn-label">About</span>
+      </button>
+      <button type="button" class="btn ghost" id="btnCredits" title="Credits" aria-label="Credits" aria-haspopup="dialog" aria-controls="dlgCredits">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.2l5.9-.9Z"/></svg>
+        <span class="btn-label">Credits</span>
+      </button>
+      <button type="button" class="btn secondary" id="btnHtml" title="Download a standalone HTML copy of your resume">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span><span class="btn-long">Export </span>HTML</span>
+      </button>
+      <button type="button" class="btn primary" id="btnPdf" title="Print or save your resume as a PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+        <span><span class="btn-long">Download </span>PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace view-content" id="workspace">
+    <aside class="editor-panel" id="editorPanel" aria-label="Resume editor">
+      <div class="tabs" role="tablist" aria-label="Editor sections">
+        <button type="button" class="tab active" role="tab" aria-selected="true" aria-controls="pane-content" data-tab="content" id="tabContent">Content</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="pane-design" data-tab="design" id="tabDesign">Design</button>
+      </div>
+      <div class="panel-scroll" id="panelScroll">
+        <div class="tab-pane active" id="pane-content" role="tabpanel" aria-labelledby="tabContent">
+          <div class="intro">
+            <h2>Build your resume</h2>
+            <p>Fill in the details and watch the preview update as you type. Your resume is saved in this browser. Nothing is uploaded — Google Fonts are fetched from Google only when you add one.</p>
+          </div>
+
+          <details class="sec" open>
+            <summary>
+              <span class="sec-num">01</span><span>Personal details</span><span class="sec-hint">Required</span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="grid-2">
+                <label class="field"><span>Full name</span><input type="text" data-field="personal.fullName" placeholder="e.g. Ananya Sharma" autocomplete="name"></label>
+                <label class="field"><span>Professional headline</span><input type="text" data-field="personal.headline" placeholder="e.g. Senior Product Designer"></label>
+              </div>
+              <div class="grid-2">
+                <label class="field"><span>Email</span><input type="email" data-field="personal.email" placeholder="you@example.com" autocomplete="email"></label>
+                <label class="field"><span>Phone</span><input type="tel" data-field="personal.phone" placeholder="+91 98765 43210" autocomplete="tel"></label>
+              </div>
+              <div class="grid-2">
+                <label class="field"><span>Location</span><input type="text" data-field="personal.location" placeholder="City, Country"></label>
+                <label class="field"><span>Website or portfolio</span><input type="text" data-field="personal.website" placeholder="yourname.com"></label>
+              </div>
+              <label class="field"><span>LinkedIn</span><input type="text" data-field="personal.linkedin" placeholder="linkedin.com/in/yourname"></label>
+            </div>
+          </details>
+
+          <details class="sec" open>
+            <summary>
+              <span class="sec-num">02</span><span>Professional summary</span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sec-body">
+              <label class="field"><span>Short pitch</span>
+                <textarea rows="4" data-field="summary" placeholder="2–3 sentences about what you do, your strengths and the impact you create."></textarea>
+                <small>Keep it to 2–3 sentences. Lead with your experience and what you are known for.</small>
+              </label>
+            </div>
+          </details>
+
+          <details class="sec" open>
+            <summary>
+              <span class="sec-num">03</span><span>Experience</span><span class="sec-count" data-count-for="experience"></span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div data-list-container="experience"></div>
+              <button type="button" class="add-btn" data-add="experience">+ Add role</button>
+            </div>
+          </details>
+
+          <details class="sec">
+            <summary>
+              <span class="sec-num">04</span><span>Education</span><span class="sec-count" data-count-for="education"></span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div data-list-container="education"></div>
+              <button type="button" class="add-btn" data-add="education">+ Add education</button>
+            </div>
+          </details>
+
+          <details class="sec">
+            <summary>
+              <span class="sec-num">05</span><span>Skills</span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sec-body">
+              <label class="field"><span>Skills</span>
+                <textarea rows="3" data-field="skills" placeholder="e.g. Product Strategy, Figma, User Research, SQL"></textarea>
+                <small>Separate skills with commas or new lines. 8–12 relevant skills works best.</small>
+              </label>
+            </div>
+          </details>
+
+          <details class="sec">
+            <summary>
+              <span class="sec-num">06</span><span>Projects</span><span class="sec-count" data-count-for="projects"></span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div data-list-container="projects"></div>
+              <button type="button" class="add-btn" data-add="projects">+ Add project</button>
+            </div>
+          </details>
+
+          <details class="sec">
+            <summary>
+              <span class="sec-num">07</span><span>Certifications</span><span class="sec-count" data-count-for="certifications"></span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div data-list-container="certifications"></div>
+              <button type="button" class="add-btn" data-add="certifications">+ Add certification</button>
+            </div>
+          </details>
+
+          <details class="sec">
+            <summary>
+              <span class="sec-num">08</span><span>Languages</span><span class="sec-count" data-count-for="languages"></span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div data-list-container="languages"></div>
+              <button type="button" class="add-btn" data-add="languages">+ Add language</button>
+            </div>
+          </details>
+
+          <p class="build-stamp">SJR's goldensheet · v1.2 · 26 Dec 2026</p>
+        </div>
+
+        <div class="tab-pane" id="pane-design" role="tabpanel" aria-labelledby="tabDesign">
+          <div class="design-block">
+            <h3>Template</h3>
+            <p class="design-hint">Switch the look without retyping anything.</p>
+            <div class="tpl-grid" id="tplGrid">
+              <button type="button" class="tpl-card" data-template="classic" aria-pressed="false" aria-label="Classic serif template">
+                <span class="tpl-thumb" aria-hidden="true"><span class="tt-head"><span class="tt-name"></span><span class="tt-role"></span></span><span class="tt-body"><span class="tt-sec"></span><span class="tt-line"></span><span class="tt-line short"></span><span class="tt-line"></span><span class="tt-sec"></span><span class="tt-line short"></span></span></span>
+                <span class="tpl-label">Classic <span class="tpl-tag">Serif</span></span>
+              </button>
+              <button type="button" class="tpl-card" data-template="modern" aria-pressed="false" aria-label="Modern template">
+                <span class="tpl-thumb" aria-hidden="true"><span class="tt-head"><span class="tt-name"></span><span class="tt-role"></span></span><span class="tt-body"><span class="tt-sec"></span><span class="tt-line"></span><span class="tt-line short"></span><span class="tt-line"></span><span class="tt-sec"></span><span class="tt-line short"></span></span></span>
+                <span class="tpl-label">Modern <span class="tpl-tag">Clean</span></span>
+              </button>
+              <button type="button" class="tpl-card" data-template="executive" aria-pressed="false" aria-label="Executive template">
+                <span class="tpl-thumb" aria-hidden="true"><span class="tt-head"><span class="tt-name"></span><span class="tt-role"></span></span><span class="tt-body"><span class="tt-sec"></span><span class="tt-line"></span><span class="tt-line short"></span><span class="tt-line"></span><span class="tt-sec"></span><span class="tt-line short"></span></span></span>
+                <span class="tpl-label">Executive <span class="tpl-tag">Bold</span></span>
+              </button>
+              <button type="button" class="tpl-card" data-template="metro" aria-pressed="false" aria-label="Metro tile template">
+                <span class="tpl-thumb" aria-hidden="true"><span class="tt-head"><span class="tt-name"></span><span class="tt-role"></span></span><span class="tt-body"><span class="tt-sec"></span><span class="tt-line"></span><span class="tt-line short"></span><span class="tt-line"></span><span class="tt-sec"></span><span class="tt-line short"></span></span></span>
+                <span class="tpl-label">Metro <span class="tpl-tag">Tiles</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="design-block">
+            <h3>Typeface</h3>
+            <p class="design-hint">Set the font for the whole resume. Pick a built-in font, add one from Google Fonts, or upload your own TTF, OTF, WOFF or WOFF2 file.</p>
+            <label class="sr-only" for="fontSelect">Resume font</label>
+            <select id="fontSelect" class="select"></select>
+            <div class="font-preview" id="fontPreview" aria-live="polite">
+              <span class="font-preview-label" id="fontPreviewLabel">Template default</span>
+              <span class="font-preview-sample" id="fontPreviewSample">The quick brown fox jumps over 13 lazy dogs.</span>
+            </div>
+            <div class="font-quick" id="fontQuick" role="group" aria-label="Quick add Google Fonts">
+              <button type="button" data-google-family="Inter">Inter</button>
+              <button type="button" data-google-family="Lora">Lora</button>
+              <button type="button" data-google-family="Merriweather">Merriweather</button>
+              <button type="button" data-google-family="Playfair Display">Playfair Display</button>
+              <button type="button" data-google-family="Poppins">Poppins</button>
+              <button type="button" data-google-family="Source Sans 3">Source Sans 3</button>
+              <button type="button" data-google-family="Space Grotesk">Space Grotesk</button>
+              <button type="button" data-google-family="IBM Plex Sans">IBM Plex Sans</button>
+              <button type="button" data-google-family="DM Sans">DM Sans</button>
+              <button type="button" data-google-family="Roboto Slab">Roboto Slab</button>
+            </div>
+            <div class="font-import-row">
+              <label class="field" style="flex:1;margin-bottom:0"><span>Google Fonts link or family name</span>
+                <input type="text" id="googleFontInput" placeholder="https://fonts.google.com/specimen/Lora or Lora" autocomplete="off" spellcheck="false">
+              </label>
+              <button type="button" class="btn secondary" id="btnAddGoogleFont">Add font</button>
+            </div>
+            <div class="font-msg" id="fontMsg" role="status" aria-live="polite"></div>
+            <div class="font-actions">
+              <label class="btn secondary upload-btn" for="fontFile">Upload font file
+                <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple>
+              </label>
+              <span class="font-note">TTF, OTF, WOFF or WOFF2 · up to 12 MB each</span>
+            </div>
+            <ul class="font-library" id="fontLibrary" aria-label="Imported fonts"></ul>
+          </div>
+
+          <div class="design-block">
+            <h3>Accent colour</h3>
+            <p class="design-hint">Used for headings, bullets and highlights. Metro keeps its own tile palette and uses the accent in the name area.</p>
+            <div class="swatches" id="swatches" role="group" aria-label="Accent colour">
+              <button type="button" class="swatch" data-accent="#1d4ed8" style="--c:#1d4ed8" aria-label="Cobalt blue" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent="#0f766e" style="--c:#0f766e" aria-label="Deep teal" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent="#6d28d9" style="--c:#6d28d9" aria-label="Violet" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent="#b91c1c" style="--c:#b91c1c" aria-label="Brick red" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent="#c2410c" style="--c:#c2410c" aria-label="Burnt orange" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent="#334155" style="--c:#334155" aria-label="Slate" aria-pressed="false"></button>
+              <label class="swatch custom" id="customSwatch" title="Pick a custom colour">
+                <input type="color" id="customAccent" value="#1d4ed8" aria-label="Custom accent colour">
+                <span aria-hidden="true">+</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="design-block">
+            <h3>Spacing</h3>
+            <div class="seg" id="densitySeg" role="group" aria-label="Spacing">
+              <button type="button" data-density="compact" aria-pressed="false">Compact</button>
+              <button type="button" data-density="normal" aria-pressed="false">Balanced</button>
+              <button type="button" data-density="roomy" aria-pressed="false">Roomy</button>
+            </div>
+            <p class="design-hint" style="margin:10px 0 0">Use Compact if your resume spills onto a second page.</p>
+          </div>
+
+          <div class="design-block">
+            <h3>Section order &amp; visibility</h3>
+            <p class="design-hint">Move sections up or down, or hide the ones you do not need. Empty sections are hidden automatically.</p>
+            <ul class="sec-list" id="secList"></ul>
+          </div>
+
+          <div class="design-block" style="border-bottom:0">
+            <h3>Your data</h3>
+            <p class="design-hint">Everything stays in this browser. Fonts you add stay in your library when you load the sample or clear the page.</p>
+            <div class="data-actions">
+              <button type="button" class="btn secondary" id="btnSample">Load sample data</button>
+              <button type="button" class="btn danger" id="btnClear">Clear everything</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="Resume preview">
+      <div class="stage-bar">
+        <span class="page-pill" id="pageInfo" title="Preview page count"><span class="page-dot" aria-hidden="true"></span><span id="pageText">1 page</span></span>
+        <div class="zoom" role="group" aria-label="Preview zoom">
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <span class="zoom-label" id="zoomLabel">100%</span>
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" class="zoom-fit" id="zoomFit" title="Fit the page to the window">Fit</button>
+        </div>
+      </div>
+      <div class="stage-scroll" id="stageScroll">
+        <div class="paper-holder" id="paperHolder">
+          <div class="paper" id="paper"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Switch view">
+    <button type="button" class="mnav-btn active" data-view="content" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Content</span>
+    </button>
+    <button type="button" class="mnav-btn" data-view="design">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>
+      <span>Design</span>
+    </button>
+    <button type="button" class="mnav-btn" data-view="preview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Preview</span>
+    </button>
+  </nav>
+</div>
+
+<div id="printRoot" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="info-dialog" id="dlgAbout" aria-labelledby="aboutTitle">
+  <div class="info-dialog-head">
+    <span class="info-dialog-eyebrow">About the studio</span>
+    <h2 id="aboutTitle">SJR's goldensheet</h2>
+    <p class="info-dialog-sub">A resume studio named after a physics classic.</p>
+    <div class="gold-rule" aria-hidden="true"></div>
+    <form method="dialog"><button class="dialog-close" aria-label="Close About dialog" title="Close">&times;</button></form>
+  </div>
+  <div class="info-dialog-body">
+    <p><strong>SJR's goldensheet</strong> is a private, browser-based resume builder. Fill in your details, choose one of four templates and a typeface, then export a standalone HTML file or print to PDF. Your resume stays on this device; nothing is uploaded.</p>
+    <h3>Why &ldquo;goldensheet&rdquo;?</h3>
+    <p>In 1909, under Ernest Rutherford&rsquo;s direction, Hans Geiger and Ernest Marsden fired alpha particles at an extremely thin sheet of gold foil. Most particles passed straight through, but a small fraction bounced back at large angles. Rutherford&rsquo;s 1911 explanation changed physics: the atom is mostly empty space, with a tiny, dense, positively charged nucleus at its centre.</p>
+    <p>The name pairs that famous gold foil with the sheet you are writing. <strong>SJR</strong> are the initials of the person this studio was built for.</p>
+    <h3>What is inside</h3>
+    <ul>
+      <li>Four A4 templates: Classic, Modern, Executive and Metro</li>
+      <li>Built-in fonts, Google Fonts, and your own TTF, OTF, WOFF or WOFF2 files</li>
+      <li>Autosave in this browser, standalone HTML export, and print-to-PDF</li>
+    </ul>
+  </div>
+  <div class="info-dialog-foot"><span>SJR's goldensheet &middot; v1.2</span><span>Inspired by Rutherford&rsquo;s gold foil experiment, 1909&ndash;1911</span></div>
+</dialog>
+
+<dialog class="info-dialog" id="dlgCredits" aria-labelledby="creditsTitle">
+  <div class="info-dialog-head">
+    <span class="info-dialog-eyebrow">Credits</span>
+    <h2 id="creditsTitle">People &amp; influences</h2>
+    <p class="info-dialog-sub">The hands and ideas behind SJR's goldensheet.</p>
+    <div class="gold-rule" aria-hidden="true"></div>
+    <form method="dialog"><button class="dialog-close" aria-label="Close Credits dialog" title="Close">&times;</button></form>
+  </div>
+  <div class="info-dialog-body">
+    <dl class="credit-list">
+      <div class="credit-row"><dt>Concept, name &amp; direction</dt><dd>SOUMYAJIT ROY (SJR)</dd></div>
+      <div class="credit-row"><dt>Design &amp; build</dt><dd>Sarvam AI</dd></div>
+      <div class="credit-row"><dt>Scientific inspiration</dt><dd>Ernest Rutherford&rsquo;s gold foil experiment (1909&ndash;1911), carried out by Hans Geiger and Ernest Marsden at the University of Manchester.</dd></div>
+      <div class="credit-row"><dt>Metro template</dt><dd>Inspired by Microsoft&rsquo;s Metro design language and the PixelRanger portfolio references at goldenration77.github.io.</dd></div>
+      <div class="credit-row"><dt>Typefaces</dt><dd>Built-in system fonts, optional Google Fonts, and user-uploaded font files. Fonts remain the property of their respective authors.</dd></div>
+      <div class="credit-row"><dt>Built with</dt><dd>Plain HTML, CSS and JavaScript. No frameworks or external libraries.</dd></div>
+      <div class="credit-row"><dt>Sample resume</dt><dd>&ldquo;Ananya Sharma&rdquo; is a fictional persona used only to demonstrate the templates.</dd></div>
+    </dl>
+  </div>
+  <div class="info-dialog-foot"><span>SJR's goldensheet &middot; v1.2</span><span>Thank you for using it.</span></div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   *  Constants & helpers
+   * ------------------------------------------------------------------ */
+  const STORAGE_KEY = 'folio-resume-v1';
+  const APP_VERSION = '1.2';
+  const APP_NAME = "SJR's goldensheet";
+  const SECTION_KEYS = ['summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'languages'];
+  const SECTION_LABELS = {
+    summary: 'Professional summary',
+    experience: 'Experience',
+    education: 'Education',
+    skills: 'Skills',
+    projects: 'Projects',
+    certifications: 'Certifications',
+    languages: 'Languages'
+  };
+  const COUNT_NOUNS = {
+    experience: ['role', 'roles'],
+    education: ['entry', 'entries'],
+    projects: ['project', 'projects'],
+    certifications: ['certification', 'certifications'],
+    languages: ['language', 'languages']
+  };
+  const TEMPLATES = ['classic', 'modern', 'executive', 'metro'];
+  const DENSITIES = ['compact', 'normal', 'roomy'];
+  const ACCENTS = ['#1d4ed8', '#0f766e', '#6d28d9', '#b91c1c', '#c2410c', '#334155'];
+  const BUILTIN_FONTS = [
+    { id: 'builtin:system', kind: 'builtin', name: 'System sans', group: 'Sans', stack: '"Segoe UI", "Helvetica Neue", Arial, sans-serif' },
+    { id: 'builtin:georgia', kind: 'builtin', name: 'Georgia', group: 'Serif', stack: 'Georgia, "Times New Roman", "Noto Serif", serif' },
+    { id: 'builtin:palatino', kind: 'builtin', name: 'Palatino', group: 'Serif', stack: '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif' },
+    { id: 'builtin:trebuchet', kind: 'builtin', name: 'Trebuchet MS', group: 'Sans', stack: '"Trebuchet MS", "Segoe UI", Tahoma, sans-serif' },
+    { id: 'builtin:verdana', kind: 'builtin', name: 'Verdana', group: 'Sans', stack: 'Verdana, Tahoma, Arial, sans-serif' },
+    { id: 'builtin:tahoma', kind: 'builtin', name: 'Tahoma', group: 'Sans', stack: 'Tahoma, Verdana, "Segoe UI", sans-serif' },
+    { id: 'builtin:arial', kind: 'builtin', name: 'Arial', group: 'Sans', stack: 'Arial, Helvetica, sans-serif' },
+    { id: 'builtin:times', kind: 'builtin', name: 'Times New Roman', group: 'Serif', stack: '"Times New Roman", Times, serif' },
+    { id: 'builtin:courier', kind: 'builtin', name: 'Courier New', group: 'Mono', stack: '"Courier New", Courier, monospace' }
+  ];
+  const GOOGLE_QUICK = [
+    { family: 'Inter', category: 'Sans' },
+    { family: 'Lora', category: 'Serif' },
+    { family: 'Merriweather', category: 'Serif' },
+    { family: 'Playfair Display', category: 'Serif' },
+    { family: 'Poppins', category: 'Sans' },
+    { family: 'Source Sans 3', category: 'Sans' },
+    { family: 'Space Grotesk', category: 'Sans' },
+    { family: 'IBM Plex Sans', category: 'Sans' },
+    { family: 'DM Sans', category: 'Sans' },
+    { family: 'Roboto Slab', category: 'Slab' }
+  ];
+  const GOOGLE_KNOWN = {};
+  GOOGLE_QUICK.forEach((f) => { GOOGLE_KNOWN[f.family.toLowerCase()] = f.category; });
+  const FONT_DB_NAME = 'folio-resume-fonts';
+  const FONT_STORE_NAME = 'faces';
+  const MAX_FONT_BYTES = 12 * 1024 * 1024;
+  const PAGE_W = 210 * 96 / 25.4;
+  const PAGE_H = 297 * 96 / 25.4;
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  let uidCounter = 0;
+  const uid = (prefix) => prefix + '-' + Date.now().toString(36) + '-' + (++uidCounter).toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const str = (value) => (typeof value === 'string' ? value : '');
+  const getPath = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
+  const setPath = (obj, path, value) => {
+    const parts = path.split('.');
+    let cur = obj;
+    for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+    cur[parts[parts.length - 1]] = value;
+  };
+  const slugify = (text) => String(text || '').trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, '-').replace(/^-+|-+$/g, '');
+  const stripProtocol = (url) => String(url || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  const hrefFor = (value, kind) => {
+    const v = String(value || '').trim();
+    if (!v) return '';
+    if (kind === 'email') return /^mailto:/i.test(v) ? v : 'mailto:' + v;
+    if (kind === 'phone') return 'tel:' + v.replace(/[^\d+]/g, '');
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^\/\//.test(v)) return 'https:' + v;
+    return 'https://' + v.replace(/^\/+/, '');
+  };
+  const linesOf = (text) => String(text || '').split(/\r?\n/).map((line) => line.replace(/^\s*(?:[-*\u2022\u2013\u2014]|\d+[.)])\s+/, '').trim()).filter(Boolean);
+  const dateRange = (start, end, current) => {
+    const s = String(start || '').trim();
+    const e = current ? 'Present' : String(end || '').trim();
+    if (s && e) return s + ' \u2013 ' + e;
+    return s || e;
+  };
+
+  function hexToRgb(hex) {
+    const h = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return [29, 78, 216];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  }
+  function mixColor(hex, target, amount) {
+    const a = hexToRgb(hex);
+    const b = hexToRgb(target);
+    return rgbToHex(a.map((v, i) => v + (b[i] - v) * amount));
+  }
+  function accentVars() {
+    const a = /^#[0-9a-f]{6}$/i.test(state.accent) ? state.accent : '#1d4ed8';
+    return '--accent:' + a + ';--accent-strong:' + mixColor(a, '#000000', 0.28) + ';--accent-soft:' + mixColor(a, '#ffffff', 0.9) + ';--accent-bright:' + mixColor(a, '#ffffff', 0.58) + ';';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Typeface helpers
+   * ------------------------------------------------------------------ */
+  const cssString = (value) => '"' + String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+
+  function fontById(id) {
+    if (!id || id === 'auto') return null;
+    if (id.indexOf('builtin:') === 0) {
+      const f = BUILTIN_FONTS.find((x) => x.id === id);
+      return f || null;
+    }
+    if (id.indexOf('google:') === 0) {
+      const g = state.googleFonts.find((x) => x.id === id);
+      if (!g) return null;
+      const fallback = g.category === 'Serif' ? 'Georgia, "Times New Roman", serif' : (g.category === 'Mono' ? '"Courier New", Courier, monospace' : 'Arial, Helvetica, sans-serif');
+      return { id: g.id, kind: 'google', family: g.family, href: g.href, category: g.category || 'Sans', stack: cssString(g.family) + ', ' + fallback };
+    }
+    if (id.indexOf('custom:') === 0) {
+      const c = state.customFonts.find((x) => x.id === id);
+      if (!c) return null;
+      return { id: c.id, kind: 'custom', family: c.family, faces: c.faces || [], category: 'Uploaded', stack: cssString(c.family) + ', "Segoe UI", Arial, sans-serif' };
+    }
+    return null;
+  }
+  function selectedFont() { return fontById(state.font); }
+  function fontVars() {
+    const f = selectedFont();
+    return f ? '--resume-font:' + f.stack + ';' : '';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Data model
+   * ------------------------------------------------------------------ */
+  const newExperience = () => ({ id: uid('exp'), role: '', company: '', location: '', start: '', end: '', current: false, bullets: '' });
+  const newEducation = () => ({ id: uid('edu'), degree: '', school: '', location: '', start: '', end: '', score: '', details: '' });
+  const newProject = () => ({ id: uid('prj'), name: '', link: '', description: '' });
+  const newCertification = () => ({ id: uid('cert'), name: '', issuer: '', year: '' });
+  const newLanguage = () => ({ id: uid('lang'), name: '', level: '' });
+  const FACTORIES = { experience: newExperience, education: newEducation, projects: newProject, certifications: newCertification, languages: newLanguage };
+
+  function blankState() {
+    return {
+      version: 1,
+      template: 'modern',
+      accent: '#1d4ed8',
+      density: 'normal',
+      font: 'auto',
+      googleFonts: [],
+      customFonts: [],
+      personal: { fullName: '', headline: '', email: '', phone: '', location: '', website: '', linkedin: '' },
+      summary: '',
+      experience: [newExperience()],
+      education: [newEducation()],
+      skills: '',
+      projects: [],
+      certifications: [],
+      languages: [],
+      sections: { summary: true, experience: true, education: true, skills: true, projects: true, certifications: true, languages: true },
+      order: SECTION_KEYS.slice()
+    };
+  }
+
+  function sampleState() {
+    return {
+      version: 1,
+      template: 'modern',
+      accent: '#1d4ed8',
+      density: 'normal',
+      font: 'auto',
+      googleFonts: [],
+      customFonts: [],
+      personal: {
+        fullName: 'Ananya Sharma',
+        headline: 'Senior Product Designer',
+        email: 'ananya.sharma@example.com',
+        phone: '+91 98765 43210',
+        location: 'Bengaluru, India',
+        website: 'ananyasharma.design',
+        linkedin: 'linkedin.com/in/ananyasharma'
+      },
+      summary: 'Product designer with 7+ years of experience shaping fintech and SaaS products used by millions. I turn messy problems into clear, measurable experiences and enjoy mentoring designers along the way.',
+      experience: [
+        {
+          id: 'exp-sample-1', role: 'Senior Product Designer', company: 'Northstar Fintech', location: 'Bengaluru', start: 'Mar 2022', end: '', current: true,
+          bullets: [
+            'Led the redesign of the investing app\u2019s onboarding, lifting first-week activation from 41% to 63%.',
+            'Built and embedded a 12-component design system now used by four product squads.',
+            'Ran fortnightly usability sessions with 30+ customers and turned findings into a prioritised roadmap.',
+            'Mentored three mid-level designers; two were promoted within 18 months.'
+          ].join('\n')
+        },
+        {
+          id: 'exp-sample-2', role: 'Product Designer', company: 'Lumen Labs', location: 'Remote', start: 'Jun 2019', end: 'Feb 2022', current: false,
+          bullets: [
+            'Shipped a self-serve analytics dashboard that cut customer onboarding time by 35%.',
+            'Partnered with engineering to introduce accessibility checks, bringing core flows to WCAG 2.1 AA.',
+            'Designed and analysed A/B tests for pricing pages, contributing to a 19% lift in trial conversions.'
+          ].join('\n')
+        }
+      ],
+      education: [
+        { id: 'edu-sample-1', degree: 'B.Des, Communication Design', school: 'National Institute of Design', location: 'Ahmedabad', start: '2015', end: '2019', score: 'First class with distinction', details: 'Dissertation on inclusive financial interfaces.' }
+      ],
+      skills: 'Product Strategy, Interaction Design, Design Systems, User Research, Prototyping, Figma, Usability Testing, Data-Informed Design, Accessibility, Workshop Facilitation',
+      projects: [
+        { id: 'prj-sample-1', name: 'SpendSense', link: 'spendsense.app', description: 'A free budgeting tool for early-career professionals. Designed the end-to-end experience and grew it to 4,000 monthly users through a simple, spreadsheet-free workflow.' },
+        { id: 'prj-sample-2', name: 'Design Notes', link: 'ananyasharma.design/notes', description: 'A fortnightly newsletter on practical design craft, read by 2,300 product designers across India.' }
+      ],
+      certifications: [
+        { id: 'cert-sample-1', name: 'Certified Professional in Accessibility Core Competencies', issuer: 'IAAP', year: '2023' },
+        { id: 'cert-sample-2', name: 'Human-Centred Design', issuer: 'IDEO U', year: '2021' }
+      ],
+      languages: [
+        { id: 'lang-sample-1', name: 'English', level: 'Native' },
+        { id: 'lang-sample-2', name: 'Hindi', level: 'Native' },
+        { id: 'lang-sample-3', name: 'Kannada', level: 'Conversational' }
+      ],
+      sections: { summary: true, experience: true, education: true, skills: true, projects: true, certifications: true, languages: true },
+      order: SECTION_KEYS.slice()
+    };
+  }
+
+  function normalizeState(raw) {
+    const base = blankState();
+    if (!raw || typeof raw !== 'object') return base;
+    const s = Object.assign({}, base, raw);
+    s.personal = Object.assign({}, base.personal, (raw.personal && typeof raw.personal === 'object') ? raw.personal : {});
+    Object.keys(base.personal).forEach((k) => { s.personal[k] = str(s.personal[k]); });
+    s.template = TEMPLATES.indexOf(raw.template) >= 0 ? raw.template : base.template;
+    s.accent = /^#[0-9a-f]{6}$/i.test(raw.accent || '') ? String(raw.accent).toLowerCase() : base.accent;
+    s.density = DENSITIES.indexOf(raw.density) >= 0 ? raw.density : base.density;
+    s.font = str(raw.font) || 'auto';
+    s.googleFonts = Array.isArray(raw.googleFonts) ? raw.googleFonts.filter((f) => f && typeof f === 'object' && str(f.family) && /^https:\/\//i.test(str(f.href))).map((f) => ({
+      id: str(f.id) || 'google:' + (slugify(f.family) || 'font'),
+      family: str(f.family),
+      href: str(f.href),
+      category: str(f.category) || 'Sans'
+    })) : [];
+    s.customFonts = Array.isArray(raw.customFonts) ? raw.customFonts.filter((f) => f && typeof f === 'object' && str(f.family)).map((f) => ({
+      id: str(f.id) || 'custom:' + (slugify(f.family) || 'font'),
+      family: str(f.family),
+      faces: Array.isArray(f.faces) ? f.faces.filter((x) => x && typeof x === 'object' && str(x.id)).map((x) => ({
+        id: str(x.id),
+        weight: Number(x.weight) || 400,
+        style: x.style === 'italic' ? 'italic' : 'normal',
+        fileName: str(x.fileName)
+      })) : []
+    })) : [];
+    s.summary = str(raw.summary);
+    s.skills = str(raw.skills);
+    ['experience', 'education', 'projects', 'certifications', 'languages'].forEach((list) => {
+      const fallback = (list === 'experience' || list === 'education') ? base[list] : [];
+      if (!Array.isArray(raw[list])) { s[list] = fallback; return; }
+      s[list] = raw[list].filter((item) => item && typeof item === 'object').map((item) => {
+        const merged = Object.assign({}, FACTORIES[list](), item);
+        merged.id = str(item.id) || uid(list.slice(0, 3));
+        Object.keys(merged).forEach((k) => { if (k !== 'current' && k !== 'id') merged[k] = str(merged[k]); });
+        merged.current = !!item.current;
+        return merged;
+      });
+    });
+    s.sections = Object.assign({}, base.sections, (raw.sections && typeof raw.sections === 'object') ? raw.sections : {});
+    SECTION_KEYS.forEach((k) => { s.sections[k] = s.sections[k] !== false; });
+    s.order = Array.isArray(raw.order) ? raw.order.filter((k) => SECTION_KEYS.indexOf(k) >= 0) : SECTION_KEYS.slice();
+    SECTION_KEYS.forEach((k) => { if (s.order.indexOf(k) < 0) s.order.push(k); });
+    s.order = s.order.filter((k, i, arr) => arr.indexOf(k) === i);
+    s.version = 1;
+    return s;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Resume HTML builder
+   * ------------------------------------------------------------------ */
+  function sectionWrap(key, title, inner) {
+    if (!inner) return '';
+    return '<section class="r-section r-' + key + '"><h2>' + title + '</h2>' + inner + '</section>';
+  }
+
+  function summaryHTML() {
+    const text = state.summary.trim();
+    if (!text) return '';
+    return sectionWrap('summary', 'Professional Summary', '<p class="r-summary-text">' + esc(text) + '</p>');
+  }
+
+  function experienceHTML() {
+    const items = state.experience.map((x) => {
+      const role = str(x.role).trim();
+      const company = str(x.company).trim();
+      const loc = str(x.location).trim();
+      const start = str(x.start).trim();
+      const end = str(x.end).trim();
+      const bullets = linesOf(x.bullets);
+      if (!role && !company && !loc && !start && !end && !bullets.length) return '';
+      const title = role || company || 'Experience';
+      const sub = [role ? company : '', loc].filter(Boolean).join(' \u00b7 ');
+      const dates = dateRange(start, end, x.current);
+      return '<div class="r-item">' +
+        '<div class="r-item-head"><div class="r-item-main"><h3 class="r-item-title">' + esc(title) + '</h3>' +
+        (sub ? '<p class="r-item-sub">' + esc(sub) + '</p>' : '') + '</div>' +
+        (dates ? '<div class="r-item-dates">' + esc(dates) + '</div>' : '') + '</div>' +
+        (bullets.length ? '<ul class="r-bullets">' + bullets.map((b) => '<li>' + esc(b) + '</li>').join('') + '</ul>' : '') +
+        '</div>';
+    }).filter(Boolean);
+    return sectionWrap('experience', 'Experience', items.join(''));
+  }
+
+  function educationHTML() {
+    const items = state.education.map((x) => {
+      const degree = str(x.degree).trim();
+      const school = str(x.school).trim();
+      const loc = str(x.location).trim();
+      const start = str(x.start).trim();
+      const end = str(x.end).trim();
+      const score = str(x.score).trim();
+      const details = str(x.details).trim();
+      if (!degree && !school && !loc && !start && !end && !score && !details) return '';
+      const title = degree || school || 'Education';
+      const sub = [degree ? school : '', loc, score].filter(Boolean).join(' \u00b7 ');
+      const dates = dateRange(start, end, false);
+      return '<div class="r-item">' +
+        '<div class="r-item-head"><div class="r-item-main"><h3 class="r-item-title">' + esc(title) + '</h3>' +
+        (sub ? '<p class="r-item-sub">' + esc(sub) + '</p>' : '') + '</div>' +
+        (dates ? '<div class="r-item-dates">' + esc(dates) + '</div>' : '') + '</div>' +
+        (details ? '<p class="r-item-text">' + esc(details) + '</p>' : '') +
+        '</div>';
+    }).filter(Boolean);
+    return sectionWrap('education', 'Education', items.join(''));
+  }
+
+  function skillsHTML() {
+    const seen = Object.create(null);
+    const list = [];
+    state.skills.split(/[,\n]+/).forEach((raw) => {
+      const skill = raw.trim();
+      if (!skill) return;
+      const key = skill.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      list.push(skill);
+    });
+    if (!list.length) return '';
+    return sectionWrap('skills', 'Skills', '<ul class="r-skills">' + list.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>');
+  }
+
+  function projectsHTML() {
+    const items = state.projects.map((x) => {
+      const name = str(x.name).trim();
+      const link = str(x.link).trim();
+      const description = str(x.description).trim();
+      if (!name && !link && !description) return '';
+      const linkHTML = link ? '<a class="r-project-link" href="' + esc(hrefFor(link)) + '" target="_blank" rel="noopener">' + esc(stripProtocol(link)) + '</a>' : '';
+      return '<div class="r-item">' +
+        '<div class="r-item-head"><div class="r-item-main"><h3 class="r-item-title">' + esc(name || 'Project') + '</h3></div>' +
+        (linkHTML ? '<div class="r-item-dates">' + linkHTML + '</div>' : '') + '</div>' +
+        (description ? '<p class="r-item-text">' + esc(description) + '</p>' : '') +
+        '</div>';
+    }).filter(Boolean);
+    return sectionWrap('projects', 'Projects', items.join(''));
+  }
+
+  function certificationsHTML() {
+    const rows = state.certifications.map((x) => {
+      const name = str(x.name).trim();
+      const issuer = str(x.issuer).trim();
+      const year = str(x.year).trim();
+      if (!name && !issuer && !year) return '';
+      const meta = [name ? issuer : '', year].filter(Boolean).join(' \u00b7 ');
+      return '<div class="r-cert"><span class="r-cert-name">' + esc(name || issuer || 'Certification') + '</span>' +
+        (meta ? '<span class="r-cert-meta">' + esc(meta) + '</span>' : '') + '</div>';
+    }).filter(Boolean);
+    return sectionWrap('certifications', 'Certifications', rows.length ? '<div class="r-certs">' + rows.join('') + '</div>' : '');
+  }
+
+  function languagesHTML() {
+    const rows = state.languages.map((x) => {
+      const name = str(x.name).trim();
+      const level = str(x.level).trim();
+      if (!name && !level) return '';
+      return '<li>' + (name ? '<span class="r-lang-name">' + esc(name) + '</span>' : '') +
+        (level ? '<span class="r-lang-level">' + esc(level) + '</span>' : '') + '</li>';
+    }).filter(Boolean);
+    return sectionWrap('languages', 'Languages', rows.length ? '<ul class="r-langs">' + rows.join('') + '</ul>' : '');
+  }
+
+  function buildResumeInner() {
+    const p = state.personal;
+    const name = p.fullName.trim() || 'Your Name';
+    const headline = p.headline.trim();
+    const contact = [];
+    if (p.email.trim()) contact.push('<li><a href="' + esc(hrefFor(p.email, 'email')) + '">' + esc(p.email.trim()) + '</a></li>');
+    if (p.phone.trim()) contact.push('<li><a href="' + esc(hrefFor(p.phone, 'phone')) + '">' + esc(p.phone.trim()) + '</a></li>');
+    if (p.location.trim()) contact.push('<li>' + esc(p.location.trim()) + '</li>');
+    if (p.website.trim()) contact.push('<li><a href="' + esc(hrefFor(p.website)) + '" target="_blank" rel="noopener">' + esc(stripProtocol(p.website)) + '</a></li>');
+    if (p.linkedin.trim()) contact.push('<li><a href="' + esc(hrefFor(p.linkedin)) + '" target="_blank" rel="noopener">' + esc(stripProtocol(p.linkedin)) + '</a></li>');
+    const header = '<header class="r-header"><div class="r-id"><h1 class="r-name">' + esc(name) + '</h1>' +
+      (headline ? '<p class="r-headline">' + esc(headline) + '</p>' : '') + '</div>' +
+      (contact.length ? '<ul class="r-contact">' + contact.join('') + '</ul>' : '') + '</header>';
+
+    const blocks = {
+      summary: summaryHTML,
+      experience: experienceHTML,
+      education: educationHTML,
+      skills: skillsHTML,
+      projects: projectsHTML,
+      certifications: certificationsHTML,
+      languages: languagesHTML
+    };
+    let out = header;
+    state.order.forEach((key) => {
+      if (state.sections[key] === false) return;
+      if (blocks[key]) out += blocks[key]();
+    });
+    return out;
+  }
+
+  function applyResume(el, isPaper) {
+    el.className = 'resume template-' + state.template + ' density-' + state.density + (isPaper ? ' paper' : '');
+    el.style.cssText = accentVars() + fontVars();
+    el.innerHTML = buildResumeInner();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  DOM references & runtime state
+   * ------------------------------------------------------------------ */
+  const workspace = $('#workspace');
+  const editorPanel = $('#editorPanel');
+  const panelScroll = $('#panelScroll');
+  const paper = $('#paper');
+  const paperHolder = $('#paperHolder');
+  const printRoot = $('#printRoot');
+  const stageScroll = $('#stageScroll');
+  const pageInfo = $('#pageInfo');
+  const pageText = $('#pageText');
+  const zoomLabel = $('#zoomLabel');
+  const saveWrap = $('#saveWrap');
+  const saveStatus = $('#saveStatus');
+  const toastEl = $('#toast');
+  const customAccent = $('#customAccent');
+  const customSwatch = $('#customSwatch');
+  const secList = $('#secList');
+  const tplGrid = $('#tplGrid');
+  const fontSelect = $('#fontSelect');
+  const fontPreview = $('#fontPreview');
+  const fontPreviewLabel = $('#fontPreviewLabel');
+  const fontQuick = $('#fontQuick');
+  const googleFontInput = $('#googleFontInput');
+  const btnAddGoogleFont = $('#btnAddGoogleFont');
+  const fontMsg = $('#fontMsg');
+  const fontFile = $('#fontFile');
+  const fontLibrary = $('#fontLibrary');
+
+  let state;
+  let zoom = null;
+  let fitScale = 1;
+  let saveTimer = null;
+  let toastTimer = null;
+  let titleBeforePrint = null;
+
+  /* ------------------------------------------------------------------ *
+   *  Persistence
+   * ------------------------------------------------------------------ */
+  function setSaveStatus(status) {
+    saveStatus.textContent = status === 'saving' ? 'Saving\u2026' : status === 'saved' ? 'Saved' : 'Not saved';
+    saveWrap.classList.toggle('saving', status === 'saving');
+    saveWrap.classList.toggle('error', status === 'error');
+  }
+  function saveNow() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSaveStatus('saved');
+    } catch (err) {
+      console.warn('SJR\'s goldensheet: could not save to localStorage.', err);
+      setSaveStatus('error');
+    }
+  }
+  function scheduleSave() {
+    setSaveStatus('saving');
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 500);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Preview, zoom, page count
+   * ------------------------------------------------------------------ */
+  function fitPreview() {
+    const cs = getComputedStyle(stageScroll);
+    const avail = Math.max(200, stageScroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    const paperW = paper.offsetWidth || PAGE_W;
+    fitScale = Math.min(1, Math.max(0.2, avail / paperW));
+    const scale = zoom == null ? fitScale : zoom;
+    paper.style.transform = 'scale(' + scale + ')';
+    const h = paper.offsetHeight;
+    paperHolder.style.width = Math.round(paperW * scale) + 'px';
+    paperHolder.style.height = Math.round(h * scale) + 'px';
+    zoomLabel.textContent = Math.round(scale * 100) + '%';
+  }
+
+  function updatePageInfo() {
+    const h = paper.offsetHeight;
+    if (!h) return;
+    const pages = Math.max(1, Math.ceil((h - 1) / PAGE_H));
+    pageText.textContent = pages === 1 ? '1 page' : pages + ' pages';
+    pageInfo.classList.toggle('warn', pages > 1);
+    pageInfo.title = pages > 1
+      ? 'Your content runs onto ' + pages + ' pages. Try Compact spacing, or trim a bullet or two for a one-page resume.'
+      : 'Fits on one A4 page';
+  }
+
+  function renderPreview() {
+    applyResume(paper, true);
+    applyResume(printRoot, false);
+    updatePageInfo();
+    fitPreview();
+    const name = state.personal.fullName.trim();
+    document.title = name ? name + ' \u2014 Resume | ' + APP_NAME : APP_NAME + ' \u2014 Resume Studio';
+    const isMetro = state.template === 'metro';
+    document.documentElement.classList.toggle('theme-metro', isMetro);
+    document.body.classList.toggle('theme-metro', isMetro);
+  }
+
+  function commit() {
+    renderPreview();
+    scheduleSave();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Editor: dynamic lists
+   * ------------------------------------------------------------------ */
+  const TRASH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+  const CHEV_SVG = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+  function entryShell(list, item, index, body) {
+    return '<div class="entry" data-entry-id="' + esc(item.id) + '">' +
+      '<div class="entry-top"><span class="entry-index">' + String(index + 1).padStart(2, '0') + '</span>' +
+      '<button type="button" class="entry-remove" data-action="remove" data-list="' + list + '" data-id="' + esc(item.id) + '" aria-label="Remove entry" title="Remove entry">' + TRASH_SVG + '</button></div>' +
+      body + '</div>';
+  }
+
+  function renderExperienceEditor(x, i) {
+    const id = esc(x.id);
+    return entryShell('experience', x, i,
+      '<div class="grid-2">' +
+        '<label class="field"><span>Job title</span><input type="text" data-list="experience" data-id="' + id + '" data-key="role" value="' + esc(x.role) + '" placeholder="Product Designer"></label>' +
+        '<label class="field"><span>Company</span><input type="text" data-list="experience" data-id="' + id + '" data-key="company" value="' + esc(x.company) + '" placeholder="Company name"></label>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<label class="field"><span>Location</span><input type="text" data-list="experience" data-id="' + id + '" data-key="location" value="' + esc(x.location) + '" placeholder="City or Remote"></label>' +
+        '<label class="field"><span>Start date</span><input type="text" data-list="experience" data-id="' + id + '" data-key="start" value="' + esc(x.start) + '" placeholder="Jan 2022"></label>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<label class="field"><span>End date</span><input type="text" data-list="experience" data-id="' + id + '" data-key="end" value="' + esc(x.end) + '" placeholder="Present"' + (x.current ? ' disabled' : '') + '></label>' +
+        '<label class="check-field"><input type="checkbox" data-list="experience" data-id="' + id + '" data-key="current"' + (x.current ? ' checked' : '') + '><span>I currently work here</span></label>' +
+      '</div>' +
+      '<label class="field"><span>Key achievements</span><textarea data-list="experience" data-id="' + id + '" data-key="bullets" rows="4" placeholder="One achievement per line, e.g. &quot;Led the onboarding redesign, lifting activation from 41% to 63%.&quot;">' + esc(x.bullets) + '</textarea><small>One bullet per line. Start with an action verb and add a number wherever you can.</small></label>'
+    );
+  }
+
+  function renderEducationEditor(x, i) {
+    const id = esc(x.id);
+    return entryShell('education', x, i,
+      '<div class="grid-2">' +
+        '<label class="field"><span>Degree or programme</span><input type="text" data-list="education" data-id="' + id + '" data-key="degree" value="' + esc(x.degree) + '" placeholder="B.Des, Communication Design"></label>' +
+        '<label class="field"><span>Institution</span><input type="text" data-list="education" data-id="' + id + '" data-key="school" value="' + esc(x.school) + '" placeholder="University or school"></label>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<label class="field"><span>Location</span><input type="text" data-list="education" data-id="' + id + '" data-key="location" value="' + esc(x.location) + '" placeholder="City"></label>' +
+        '<label class="field"><span>Start year</span><input type="text" data-list="education" data-id="' + id + '" data-key="start" value="' + esc(x.start) + '" placeholder="2019"></label>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<label class="field"><span>End year</span><input type="text" data-list="education" data-id="' + id + '" data-key="end" value="' + esc(x.end) + '" placeholder="2023"></label>' +
+        '<label class="field"><span>Score or honours</span><input type="text" data-list="education" data-id="' + id + '" data-key="score" value="' + esc(x.score) + '" placeholder="8.6 CGPA or First class"></label>' +
+      '</div>' +
+      '<label class="field"><span>Details (optional)</span><textarea data-list="education" data-id="' + id + '" data-key="details" rows="2" placeholder="Relevant coursework, honours or activities.">' + esc(x.details) + '</textarea></label>'
+    );
+  }
+
+  function renderProjectEditor(x, i) {
+    const id = esc(x.id);
+    return entryShell('projects', x, i,
+      '<div class="grid-2">' +
+        '<label class="field"><span>Project name</span><input type="text" data-list="projects" data-id="' + id + '" data-key="name" value="' + esc(x.name) + '" placeholder="SpendSense"></label>' +
+        '<label class="field"><span>Link (optional)</span><input type="text" data-list="projects" data-id="' + id + '" data-key="link" value="' + esc(x.link) + '" placeholder="spendsense.app"></label>' +
+      '</div>' +
+      '<label class="field"><span>Description</span><textarea data-list="projects" data-id="' + id + '" data-key="description" rows="3" placeholder="What it is, what you did and the result.">' + esc(x.description) + '</textarea></label>'
+    );
+  }
+
+  function renderCertificationEditor(x, i) {
+    const id = esc(x.id);
+    return entryShell('certifications', x, i,
+      '<div class="grid-3">' +
+        '<label class="field"><span>Certification</span><input type="text" data-list="certifications" data-id="' + id + '" data-key="name" value="' + esc(x.name) + '" placeholder="Certified Professional in Accessibility"></label>' +
+        '<label class="field"><span>Issuer</span><input type="text" data-list="certifications" data-id="' + id + '" data-key="issuer" value="' + esc(x.issuer) + '" placeholder="IAAP"></label>' +
+        '<label class="field"><span>Year</span><input type="text" data-list="certifications" data-id="' + id + '" data-key="year" value="' + esc(x.year) + '" placeholder="2024"></label>' +
+      '</div>'
+    );
+  }
+
+  function renderLanguageEditor(x, i) {
+    const id = esc(x.id);
+    return entryShell('languages', x, i,
+      '<div class="grid-2">' +
+        '<label class="field"><span>Language</span><input type="text" data-list="languages" data-id="' + id + '" data-key="name" value="' + esc(x.name) + '" placeholder="English"></label>' +
+        '<label class="field"><span>Proficiency</span><input type="text" data-list="languages" data-id="' + id + '" data-key="level" value="' + esc(x.level) + '" placeholder="Native"></label>' +
+      '</div>'
+    );
+  }
+
+  const RENDERERS = {
+    experience: renderExperienceEditor,
+    education: renderEducationEditor,
+    projects: renderProjectEditor,
+    certifications: renderCertificationEditor,
+    languages: renderLanguageEditor
+  };
+
+  function updateCounts() {
+    $$('[data-count-for]').forEach((el) => {
+      const list = el.getAttribute('data-count-for');
+      const n = Array.isArray(state[list]) ? state[list].length : 0;
+      if (!n || !COUNT_NOUNS[list]) { el.textContent = ''; return; }
+      el.textContent = n + ' ' + COUNT_NOUNS[list][n === 1 ? 0 : 1];
+    });
+  }
+
+  function renderList(list) {
+    const container = $('[data-list-container="' + list + '"]');
+    if (!container) return;
+    container.innerHTML = state[list].map((item, i) => RENDERERS[list](item, i)).join('');
+    updateCounts();
+  }
+
+  function renderAllLists() {
+    Object.keys(RENDERERS).forEach(renderList);
+  }
+
+  function syncStaticFields() {
+    $$('[data-field]').forEach((el) => {
+      const value = getPath(state, el.getAttribute('data-field'));
+      if (el.type === 'checkbox') el.checked = !!value;
+      else el.value = value == null ? '' : value;
+    });
+  }
+
+  function addEntry(list) {
+    if (!FACTORIES[list]) return;
+    const item = FACTORIES[list]();
+    state[list].push(item);
+    renderList(list);
+    const container = $('[data-list-container="' + list + '"]');
+    const details = container ? container.closest('details') : null;
+    if (details) details.open = true;
+    const node = $('[data-entry-id="' + item.id + '"]');
+    if (node) {
+      node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const first = node.querySelector('input, textarea');
+      if (first) setTimeout(() => { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }, 60);
+    }
+    commit();
+  }
+
+  function removeEntry(list, id) {
+    if (!Array.isArray(state[list])) return;
+    state[list] = state[list].filter((x) => x.id !== id);
+    renderList(list);
+    commit();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Typeface library: built-ins, Google Fonts, uploaded files
+   * ------------------------------------------------------------------ */
+  function setFontMsg(text, tone) {
+    fontMsg.textContent = text || '';
+    fontMsg.className = 'font-msg' + (tone ? ' ' + tone : '');
+  }
+
+  function uniqueId(base, list) {
+    let id = base, n = 2;
+    while (list.some((x) => x.id === id)) { id = base + '-' + n; n += 1; }
+    return id;
+  }
+
+  function fontMime(fileName) {
+    const ext = String(fileName || '').split('.').pop().toLowerCase();
+    if (ext === 'otf') return 'font/otf';
+    if (ext === 'woff') return 'font/woff';
+    if (ext === 'woff2') return 'font/woff2';
+    return 'font/ttf';
+  }
+  function fontFormat(fileName) {
+    const ext = String(fileName || '').split('.').pop().toLowerCase();
+    if (ext === 'otf') return 'opentype';
+    if (ext === 'woff') return 'woff';
+    if (ext === 'woff2') return 'woff2';
+    return 'truetype';
+  }
+  function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('could not read the file'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function parseFontMeta(buffer) {
+    try {
+      const dv = new DataView(buffer);
+      if (buffer.byteLength < 12) return null;
+      const sfnt = dv.getUint32(0);
+      if (sfnt !== 0x00010000 && sfnt !== 0x4F54544F && sfnt !== 0x74727565 && sfnt !== 0x74797031) return null;
+      const numTables = dv.getUint16(4);
+      let nameOffset = 0, nameLength = 0;
+      for (let i = 0; i < numTables; i++) {
+        const off = 12 + i * 16;
+        if (off + 16 > buffer.byteLength) break;
+        if (dv.getUint32(off) === 0x6E616D65) { nameOffset = dv.getUint32(off + 8); nameLength = dv.getUint32(off + 12); break; }
+      }
+      if (!nameOffset || !nameLength || nameOffset + nameLength > buffer.byteLength) return null;
+      const count = dv.getUint16(nameOffset + 2);
+      const strOff = nameOffset + dv.getUint16(nameOffset + 4);
+      let family = '', subfamily = '', typoFamily = '', typoSub = '';
+      for (let i = 0; i < count; i++) {
+        const rec = nameOffset + 6 + i * 12;
+        if (rec + 12 > buffer.byteLength) break;
+        const platform = dv.getUint16(rec);
+        const encoding = dv.getUint16(rec + 2);
+        const nameID = dv.getUint16(rec + 6);
+        const len = dv.getUint16(rec + 8);
+        const off = dv.getUint16(rec + 10);
+        if (nameID !== 1 && nameID !== 2 && nameID !== 16 && nameID !== 17) continue;
+        if (strOff + off + len > buffer.byteLength) continue;
+        let text = '';
+        if (platform === 3 || platform === 0) {
+          const bytes = new Uint8Array(buffer, strOff + off, len);
+          for (let j = 0; j + 1 < len; j += 2) text += String.fromCharCode((bytes[j] << 8) | bytes[j + 1]);
+        } else if (platform === 1 && encoding === 0) {
+          const bytes = new Uint8Array(buffer, strOff + off, len);
+          for (let j = 0; j < len; j++) text += String.fromCharCode(bytes[j]);
+        } else continue;
+        text = text.replace(/\0/g, '').trim();
+        if (!text) continue;
+        if (nameID === 16 && !typoFamily) typoFamily = text;
+        else if (nameID === 17 && !typoSub) typoSub = text;
+        else if (nameID === 1 && !family) family = text;
+        else if (nameID === 2 && !subfamily) subfamily = text;
+      }
+      const resultFamily = typoFamily || family;
+      if (!resultFamily) return null;
+      return { family: resultFamily, subfamily: typoSub || subfamily };
+    } catch (err) {
+      console.warn('SJR\'s goldensheet: could not read the font name table.', err);
+      return null;
+    }
+  }
+
+  function familyFromFileName(fileName) {
+    let base = String(fileName || 'Font').replace(/\.[^.]+$/, '');
+    base = base.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');
+    base = base.replace(/[_-]+/g, ' ').replace(/\b(thin|hairline|extralight|ultralight|light|regular|medium|semibold|demibold|demi|bold|extrabold|ultrabold|black|heavy|italic|oblique|roman|book|normal|variable|vf|webfont|font)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    return base || 'Uploaded Font';
+  }
+
+  function styleFromName(text) {
+    const s = String(text || '').toLowerCase();
+    let weight = 400;
+    if (/thin|hairline/.test(s)) weight = 100;
+    else if (/extra\s*light|ultra\s*light/.test(s)) weight = 200;
+    else if (/semi\s*bold|demi\s*bold|demi/.test(s)) weight = 600;
+    else if (/extra\s*bold|ultra\s*bold/.test(s)) weight = 800;
+    else if (/light/.test(s)) weight = 300;
+    else if (/medium/.test(s)) weight = 500;
+    else if (/black|heavy/.test(s)) weight = 900;
+    else if (/bold/.test(s)) weight = 700;
+    const style = /italic|oblique/.test(s) ? 'italic' : 'normal';
+    return { weight, style };
+  }
+
+  const WEIGHT_NAMES = { 100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold', 900: 'Black' };
+  function faceLabel(face) {
+    const w = WEIGHT_NAMES[face.weight] || String(face.weight);
+    return w + (face.style === 'italic' ? ' Italic' : '');
+  }
+
+  /* ---- IndexedDB stores uploaded font files (too large for localStorage) ---- */
+  let fontDBPromise = null;
+  function openFontDB() {
+    if (fontDBPromise) return fontDBPromise;
+    fontDBPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) { reject(new Error('IndexedDB is not available in this browser.')); return; }
+      const req = indexedDB.open(FONT_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(FONT_STORE_NAME)) db.createObjectStore(FONT_STORE_NAME);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Could not open the font store.'));
+    });
+    fontDBPromise.catch(() => { fontDBPromise = null; });
+    return fontDBPromise;
+  }
+  function fontStore(mode) { return openFontDB().then((db) => db.transaction(FONT_STORE_NAME, mode).objectStore(FONT_STORE_NAME)); }
+  async function fontPut(id, value) {
+    const store = await fontStore('readwrite');
+    return new Promise((resolve, reject) => {
+      const req = store.put(value, id);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error || new Error('Could not save the font file.'));
+    });
+  }
+  async function fontGet(id) {
+    const store = await fontStore('readonly');
+    return new Promise((resolve, reject) => {
+      const req = store.get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error || new Error('Could not read the font file.'));
+    });
+  }
+  async function fontDelete(id) {
+    const store = await fontStore('readwrite');
+    return new Promise((resolve, reject) => {
+      const req = store.delete(id);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error || new Error('Could not delete the font file.'));
+    });
+  }
+
+  /* ---- Google Fonts loading ---- */
+  const stylesheetLoads = new Map();
+  function loadStylesheet(href) {
+    if (stylesheetLoads.has(href)) return stylesheetLoads.get(href);
+    const p = new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.setAttribute('data-folio-font', '1');
+      let done = false;
+      const timer = setTimeout(() => { if (done) return; done = true; link.remove(); reject(new Error('Timed out loading the font stylesheet.')); }, 15000);
+      link.onload = () => { if (done) return; done = true; clearTimeout(timer); resolve(link); };
+      link.onerror = () => { if (done) return; done = true; clearTimeout(timer); link.remove(); reject(new Error('The font stylesheet could not be loaded.')); };
+      document.head.appendChild(link);
+    });
+    stylesheetLoads.set(href, p);
+    p.catch(() => { stylesheetLoads.delete(href); });
+    return p;
+  }
+  function removeStylesheet(href) {
+    $$('link[data-folio-font="1"]').forEach((l) => { if (l.getAttribute('href') === href) l.remove(); });
+    stylesheetLoads.delete(href);
+  }
+  async function waitForFont(family, timeoutMs) {
+    const spec = cssString(family);
+    try {
+      await Promise.race([
+        Promise.all([document.fonts.load('400 16px ' + spec), document.fonts.load('700 16px ' + spec)]),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out waiting for the font to load.')), timeoutMs || 7000))
+      ]);
+    } catch (err) { /* fall through to the check below */ }
+    try { return document.fonts.check('400 16px ' + spec); } catch (err) { return false; }
+  }
+  function googleHrefCandidates(family) {
+    const q = encodeURIComponent(String(family || '').trim()).replace(/%20/g, '+');
+    return [
+      'https://fonts.googleapis.com/css2?family=' + q + ':wght@400;500;600;700;800&display=swap',
+      'https://fonts.googleapis.com/css2?family=' + q + ':wght@400;500;600;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=' + q + ':wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=' + q + '&display=swap'
+    ];
+  }
+  function parseGoogleInput(raw) {
+    let text = String(raw || '').trim();
+    if (!text) throw new Error('Paste a Google Fonts link or type a font family name.');
+    const embedded = text.match(/https?:\/\/fonts\.googleapis\.com\/css2?[^"'\s<>]+/i);
+    if (embedded) text = embedded[0].replace(/&amp;/g, '&');
+    if (/^(fonts\.google\.com|fonts\.googleapis\.com)\//i.test(text)) text = 'https://' + text;
+    let family = '', href = '', category = 'Sans';
+    if (/^https?:\/\//i.test(text)) {
+      let url;
+      try { url = new URL(text); } catch (err) { throw new Error('That does not look like a valid link.'); }
+      const host = url.hostname.toLowerCase();
+      if (host === 'fonts.google.com' || host === 'www.fonts.google.com') {
+        const m = url.pathname.match(/\/specimen\/([^/]+)/i);
+        if (!m) throw new Error('Use a fonts.google.com/specimen/... link, a fonts.googleapis.com CSS link, or just the family name.');
+        family = decodeURIComponent(m[1]).replace(/\+/g, ' ').trim();
+      } else if (host === 'fonts.googleapis.com' && /\/css2?/.test(url.pathname)) {
+        const fam = url.searchParams.get('family');
+        if (!fam) throw new Error('That Google Fonts CSS link has no family parameter.');
+        family = fam.split('|')[0].split(':')[0].replace(/\+/g, ' ').trim();
+        href = url.toString();
+      } else {
+        throw new Error('Unsupported link. Paste a fonts.google.com/specimen/... page, a fonts.googleapis.com CSS URL, or just the family name.');
+      }
+    } else if (/^[a-z0-9][a-z0-9 .'\-]{0,60}$/i.test(text)) {
+      family = text.replace(/\s+/g, ' ').trim();
+    } else {
+      throw new Error('Unsupported link. Paste a fonts.google.com/specimen/... page, a fonts.googleapis.com CSS URL, or just the family name.');
+    }
+    if (!family) throw new Error('Could not read a font family from that input.');
+    const known = GOOGLE_KNOWN[family.toLowerCase()];
+    if (known) category = known;
+    return { family, href, category };
+  }
+
+  let fontBusy = false;
+  async function addGoogleFont(raw) {
+    if (fontBusy) { setFontMsg('A font is already loading. Please wait a moment.', 'loading'); return null; }
+    let parsed;
+    try { parsed = parseGoogleInput(raw); } catch (err) { setFontMsg(err.message, 'error'); return null; }
+    const key = parsed.family.toLowerCase();
+    const existing = state.googleFonts.find((f) => f.family.toLowerCase() === key);
+    if (existing && (!parsed.href || parsed.href === existing.href)) {
+      state.font = existing.id;
+      renderFontUI();
+      commit();
+      setFontMsg('\u201c' + existing.family + '\u201d is already in your library and is now applied.', 'success');
+      return existing;
+    }
+    fontBusy = true;
+    btnAddGoogleFont.disabled = true;
+    $$('#fontQuick button').forEach((b) => { b.disabled = true; });
+    setFontMsg('Loading \u201c' + parsed.family + '\u201d from Google Fonts\u2026', 'loading');
+    const candidates = parsed.href ? [parsed.href] : googleHrefCandidates(parsed.family);
+    let href = '', lastErr = null, loaded = false;
+    try {
+      for (const candidate of candidates) {
+        try {
+          await loadStylesheet(candidate);
+          const ok = await waitForFont(parsed.family, 7000);
+          if (ok) { href = candidate; loaded = true; break; }
+          lastErr = new Error('The stylesheet loaded, but \u201c' + parsed.family + '\u201d did not become available. Check the family name.');
+          removeStylesheet(candidate);
+        } catch (err) { lastErr = err; }
+      }
+      if (!loaded) throw (lastErr || new Error('Could not load \u201c' + parsed.family + '\u201d from Google Fonts.'));
+      let entry = existing;
+      if (entry) {
+        entry.href = href;
+        entry.category = parsed.category || entry.category || 'Sans';
+      } else {
+        entry = { id: uniqueId('google:' + (slugify(parsed.family) || 'font'), state.googleFonts), family: parsed.family, href, category: parsed.category || 'Sans' };
+        state.googleFonts.push(entry);
+      }
+      state.font = entry.id;
+      renderFontUI();
+      commit();
+      setFontMsg('Added \u201c' + entry.family + '\u201d from Google Fonts and applied it to your resume.', 'success');
+      toast('\u201c' + entry.family + '\u201d is now your resume font.');
+      return entry;
+    } catch (err) {
+      console.error('SJR\'s goldensheet: Google Font load failed.', err);
+      setFontMsg('Could not load \u201c' + parsed.family + '\u201d from Google Fonts. ' + (err && err.message ? err.message : 'Check the link or your internet connection, then try again.'), 'error');
+      return null;
+    } finally {
+      fontBusy = false;
+      btnAddGoogleFont.disabled = false;
+      $$('#fontQuick button').forEach((b) => { b.disabled = false; });
+      renderFontUI();
+    }
+  }
+  function addGoogleFontFromInput() {
+    const value = googleFontInput.value.trim();
+    addGoogleFont(value).then((entry) => { if (entry) googleFontInput.value = ''; });
+  }
+  async function hydrateGoogleFonts() {
+    let failed = 0;
+    for (const g of state.googleFonts) {
+      try {
+        await loadStylesheet(g.href);
+        const ok = await waitForFont(g.family, 7000);
+        if (!ok) { failed += 1; console.warn('SJR\'s goldensheet: saved Google font is not available right now:', g.family); }
+      } catch (err) { failed += 1; console.warn('SJR\'s goldensheet: could not reload Google font ' + g.family + ':', err); }
+    }
+    return failed;
+  }
+
+  /* ---- Uploaded font files ---- */
+  const registeredFaces = new Map();
+  async function registerFontFace(family, face, dataUrl) {
+    if (!('FontFace' in window)) throw new Error('This browser does not support custom font loading.');
+    const ff = new FontFace(family, 'url("' + dataUrl + '")', { weight: String(face.weight), style: face.style });
+    let loaded;
+    try { loaded = await ff.load(); }
+    catch (err) { throw new Error('not a valid font file, or the browser could not read it'); }
+    document.fonts.add(loaded);
+    registeredFaces.set(face.id, loaded);
+    return loaded;
+  }
+  async function hydrateCustomFonts() {
+    let failed = 0;
+    for (const font of state.customFonts) {
+      for (const face of font.faces) {
+        try {
+          const stored = await fontGet(face.id);
+          if (!stored || !stored.dataUrl) { failed += 1; console.warn('SJR\'s goldensheet: no saved data for font face', face.id); continue; }
+          await registerFontFace(font.family, face, stored.dataUrl);
+        } catch (err) { failed += 1; console.warn('SJR\'s goldensheet: could not reload font ' + font.family + ' (' + face.id + '):', err); }
+      }
+    }
+    return failed;
+  }
+  async function handleFontFiles(files) {
+    const list = Array.from(files || []);
+    if (!list.length) return;
+    setFontMsg('Reading ' + list.length + ' font file' + (list.length === 1 ? '' : 's') + '\u2026', 'loading');
+    const added = [];
+    const errors = [];
+    let sessionOnly = false;
+    let lastFontId = null;
+    for (const file of list) {
+      try {
+        if (file.size > MAX_FONT_BYTES) throw new Error('larger than 12 MB');
+        const buffer = await file.arrayBuffer();
+        const meta = parseFontMeta(buffer) || {};
+        const family = String(meta.family || familyFromFileName(file.name)).replace(/\s+/g, ' ').trim() || 'Uploaded Font';
+        const styleInfo = styleFromName((meta.subfamily || '') + ' ' + file.name);
+        const dataUrl = await readFileAsDataURL(file);
+        const existing = state.customFonts.find((f) => f.family.toLowerCase() === family.toLowerCase());
+        const font = existing || { id: uniqueId('custom:' + (slugify(family) || 'font'), state.customFonts), family, faces: [] };
+        const face = { id: uid('face'), weight: styleInfo.weight, style: styleInfo.style, fileName: file.name };
+        // Load the face first: if the file is not a valid font, nothing is added to the library.
+        await registerFontFace(font.family, face, dataUrl);
+        const replaced = font.faces.filter((f) => f.weight === face.weight && f.style === face.style);
+        try { await fontPut(face.id, { dataUrl, mime: file.type || fontMime(file.name) }); }
+        catch (err) { sessionOnly = true; console.warn('SJR\'s goldensheet: font file could not be stored for reload.', err); }
+        for (const oldFace of replaced) {
+          const oldLoaded = registeredFaces.get(oldFace.id);
+          if (oldLoaded) { try { document.fonts.delete(oldLoaded); } catch (err) { console.warn('SJR\'s goldensheet: could not unregister the replaced font face.', err); } registeredFaces.delete(oldFace.id); }
+          try { await fontDelete(oldFace.id); } catch (err) { console.warn('SJR\'s goldensheet: could not remove the replaced font face.', err); }
+        }
+        font.faces = font.faces.filter((f) => !(f.weight === face.weight && f.style === face.style));
+        font.faces.push(face);
+        font.faces.sort((a, b) => a.weight - b.weight || a.style.localeCompare(b.style));
+        if (!existing) state.customFonts.push(font);
+        added.push(family + ' \u00b7 ' + faceLabel(face));
+        lastFontId = font.id;
+      } catch (err) {
+        console.warn('SJR\'s goldensheet: font upload failed for ' + file.name + ':', err);
+        errors.push(file.name + ': ' + (err && err.message ? err.message : 'could not be loaded'));
+      }
+    }
+    if (lastFontId) state.font = lastFontId;
+    renderFontUI();
+    if (lastFontId) commit(); else updateDesignUI();
+    const parts = [];
+    if (added.length) parts.push('Added ' + added.join(', ') + ' and applied it to your resume.');
+    if (sessionOnly) parts.push('This browser could not save the font file, so re-upload it after a reload.');
+    if (errors.length) parts.push('Could not add ' + errors.join(' | '));
+    const tone = errors.length && !added.length ? 'error' : ((errors.length || sessionOnly) ? 'warning' : 'success');
+    setFontMsg(parts.join(' '), tone);
+    if (added.length) {
+      const picked = state.customFonts.find((f) => f.id === lastFontId);
+      if (picked) toast('\u201c' + picked.family + '\u201d is now your resume font.');
+    }
+  }
+  function removeGoogleFont(id) {
+    const g = state.googleFonts.find((f) => f.id === id);
+    if (!g) return;
+    state.googleFonts = state.googleFonts.filter((f) => f.id !== id);
+    if (!state.googleFonts.some((f) => f.href === g.href)) removeStylesheet(g.href);
+    if (state.font === id) state.font = 'auto';
+    updateDesignUI();
+    commit();
+    setFontMsg('Removed \u201c' + g.family + '\u201d from your library.', '');
+  }
+  function removeCustomFont(id) {
+    const font = state.customFonts.find((f) => f.id === id);
+    if (!font) return;
+    state.customFonts = state.customFonts.filter((f) => f.id !== id);
+    font.faces.forEach((face) => {
+      const loaded = registeredFaces.get(face.id);
+      if (loaded) { try { document.fonts.delete(loaded); } catch (err) { console.warn('SJR\'s goldensheet: could not unregister font face ' + face.id, err); } registeredFaces.delete(face.id); }
+      fontDelete(face.id).catch((err) => console.warn('SJR\'s goldensheet: could not delete font face ' + face.id, err));
+    });
+    if (state.font === id) state.font = 'auto';
+    updateDesignUI();
+    commit();
+    setFontMsg('Removed \u201c' + font.family + '\u201d from your library.', '');
+  }
+
+  function renderFontUI() {
+    const current = state.font || 'auto';
+    let html = '<option value="auto">Template default</option>';
+    html += '<optgroup label="Built-in">' + BUILTIN_FONTS.map((f) => '<option value="' + esc(f.id) + '">' + esc(f.name) + ' \u00b7 ' + esc(f.group) + '</option>').join('') + '</optgroup>';
+    if (state.googleFonts.length) html += '<optgroup label="Google Fonts">' + state.googleFonts.map((f) => '<option value="' + esc(f.id) + '">' + esc(f.family) + ' \u00b7 Google</option>').join('') + '</optgroup>';
+    if (state.customFonts.length) html += '<optgroup label="Your uploads">' + state.customFonts.map((f) => {
+      const n = f.faces.length || 0;
+      return '<option value="' + esc(f.id) + '">' + esc(f.family) + ' \u00b7 ' + n + ' style' + (n === 1 ? '' : 's') + '</option>';
+    }).join('') + '</optgroup>';
+    fontSelect.innerHTML = html;
+    const active = fontById(current);
+    fontSelect.value = active ? current : 'auto';
+    if (!active && current !== 'auto') state.font = 'auto';
+    const f = selectedFont();
+    fontPreview.style.fontFamily = f ? f.stack : 'Georgia, "Times New Roman", serif';
+    fontPreviewLabel.textContent = f ? (f.family + (f.kind === 'builtin' ? ' \u00b7 ' + f.group : f.kind === 'google' ? ' \u00b7 Google Fonts' : ' \u00b7 Uploaded')) : 'Template default';
+    $$('#fontQuick button').forEach((btn) => {
+      const fam = btn.getAttribute('data-google-family') || '';
+      const added = state.googleFonts.some((g) => g.family.toLowerCase() === fam.toLowerCase());
+      const selected = !!(f && f.kind === 'google' && f.family.toLowerCase() === fam.toLowerCase());
+      btn.classList.toggle('added', added);
+      btn.classList.toggle('selected', selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    const items = [];
+    state.googleFonts.forEach((g) => items.push({ id: g.id, family: g.family, meta: 'Google Fonts \u00b7 linked stylesheet' }));
+    state.customFonts.forEach((c) => {
+      const n = c.faces.length || 0;
+      items.push({ id: c.id, family: c.family, meta: 'Uploaded \u00b7 ' + n + ' style' + (n === 1 ? '' : 's') + (n ? ' (' + c.faces.map(faceLabel).join(', ') + ')' : '') });
+    });
+    fontLibrary.innerHTML = items.map((it) => '<li class="font-item"><span class="font-item-main"><strong>' + esc(it.family) + '</strong><span>' + esc(it.meta) + '</span></span><button type="button" class="font-remove" data-font-remove="' + esc(it.id) + '" aria-label="Remove ' + esc(it.family) + ' from library">Remove</button></li>').join('');
+  }
+
+  function onFontSelectChange() {
+    state.font = fontSelect.value || 'auto';
+    renderFontUI();
+    setFontMsg('', '');
+    commit();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Design tab
+   * ------------------------------------------------------------------ */
+  function renderSectionControls() {
+    secList.innerHTML = state.order.map((key, i) => {
+      const shown = state.sections[key] !== false;
+      return '<li class="sec-row' + (shown ? '' : ' is-hidden') + '">' +
+        '<span class="sec-row-name">' + esc(SECTION_LABELS[key]) + '</span>' +
+        '<button type="button" class="arrow-btn" data-sec-action="up" data-key="' + key + '" aria-label="Move ' + esc(SECTION_LABELS[key]) + ' up" title="Move up"' + (i === 0 ? ' disabled' : '') + '>\u2191</button>' +
+        '<button type="button" class="arrow-btn" data-sec-action="down" data-key="' + key + '" aria-label="Move ' + esc(SECTION_LABELS[key]) + ' down" title="Move down"' + (i === state.order.length - 1 ? ' disabled' : '') + '>\u2193</button>' +
+        '<button type="button" class="vis-btn" data-sec-action="toggle" data-key="' + key + '" aria-pressed="' + (shown ? 'true' : 'false') + '" aria-label="' + (shown ? 'Hide ' : 'Show ') + esc(SECTION_LABELS[key]) + '">' + (shown ? 'Shown' : 'Hidden') + '</button>' +
+        '</li>';
+    }).join('');
+  }
+
+  function updateDesignUI() {
+    $$('.tpl-card').forEach((b) => {
+      const on = b.getAttribute('data-template') === state.template;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('.swatch[data-accent]').forEach((b) => {
+      const on = b.getAttribute('data-accent').toLowerCase() === state.accent.toLowerCase();
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    customAccent.value = state.accent;
+    customSwatch.classList.toggle('custom-on', ACCENTS.indexOf(state.accent.toLowerCase()) < 0);
+    tplGrid.style.cssText = accentVars();
+    $$('#densitySeg button').forEach((b) => {
+      const on = b.getAttribute('data-density') === state.density;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderFontUI();
+    renderSectionControls();
+  }
+
+  function handleSectionAction(action, key) {
+    const i = state.order.indexOf(key);
+    if (i < 0) return;
+    if (action === 'up' && i > 0) {
+      state.order[i] = state.order[i - 1];
+      state.order[i - 1] = key;
+    } else if (action === 'down' && i < state.order.length - 1) {
+      state.order[i] = state.order[i + 1];
+      state.order[i + 1] = key;
+    } else if (action === 'toggle') {
+      state.sections[key] = state.sections[key] === false;
+    } else {
+      return;
+    }
+    renderSectionControls();
+    const again = $('[data-sec-action="' + action + '"][data-key="' + key + '"]', secList);
+    if (again && !again.disabled) again.focus();
+    commit();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Toast
+   * ------------------------------------------------------------------ */
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3400);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Export: HTML and PDF
+   * ------------------------------------------------------------------ */
+  function fileBaseName() {
+    return (state.personal.fullName.trim() || 'My') + ' - Resume';
+  }
+
+  async function buildExportHTML() {
+    const resumeCSS = document.getElementById('resumeStyles').textContent;
+    const name = state.personal.fullName.trim();
+    const title = esc(name ? name + ' \u2014 Resume' : 'Resume');
+    const font = selectedFont();
+    let fontHead = '';
+    let fontCSS = '';
+    if (font && font.kind === 'google') {
+      fontHead = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="' + esc(font.href) + '">\n';
+    } else if (font && font.kind === 'custom') {
+      for (const face of font.faces) {
+        let stored = null;
+        try { stored = await fontGet(face.id); } catch (err) { console.warn('SJR\'s goldensheet: could not read font data for export.', err); }
+        if (!stored || !stored.dataUrl) continue;
+        fontCSS += '@font-face{font-family:' + cssString(font.family) + ';font-style:' + face.style + ';font-weight:' + face.weight + ';font-display:swap;src:url("' + stored.dataUrl + '") format("' + fontFormat(face.fileName) + '");}\n';
+      }
+    }
+    const exportCSS = [
+      'html { background: #e9e6df; }',
+      'body { margin: 0; padding: 32px 16px; display: flex; justify-content: center; }',
+      '.resume { flex: none; box-shadow: 0 2px 6px rgba(16,24,40,.08), 0 18px 48px rgba(16,24,40,.16); }',
+      '@media screen and (max-width: 840px) {',
+      '  html { background: #ffffff; }',
+      '  body { padding: 0; display: block; }',
+      '  .resume { width: 100%; min-height: 100vh; padding: 28px 22px 32px; box-shadow: none; }',
+      '  .template-modern { padding-top: 34px; }',
+      '  .template-executive { padding-top: 0; }',
+      '  .template-executive .r-header { margin: 0 -22px 24px; padding: 30px 22px 22px; }',
+      '  .template-metro { padding-top: 30px; }',
+      '  .template-metro .r-header { margin-bottom: 22px; }',
+      '  .template-metro .r-contact { justify-items: start; text-align: left; }',
+      '  .template-classic .r-contact, .template-executive .r-contact { gap: 1mm 5mm; }',
+      '  .template-classic .r-contact li + li::before, .template-executive .r-contact li + li::before { content: none; }',
+      '}',
+      '@media print {',
+      '  @page { size: A4; margin: 0; }',
+      '  html, body { background: #ffffff; margin: 0; padding: 0; display: block; }',
+      '  html.theme-metro, html.theme-metro body { background: #001940; }',
+      '  .resume { width: 210mm; min-height: 0; margin: 0; box-shadow: none; }',
+      '}'
+    ].join('\n');
+    return '<!DOCTYPE html>\n<html lang="en"' + (state.template === 'metro' ? ' class="theme-metro"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>' + title + '</title>\n' + fontHead +
+      '<style id="resume-styles">\n' + resumeCSS + '\n</style>\n' +
+      (fontCSS ? '<style id="font-faces">\n' + fontCSS + '</style>\n' : '') +
+      '<style>\n' + exportCSS + '\n</style>\n' +
+      '</head>\n<body>\n<article class="resume template-' + state.template + ' density-' + state.density + '" style="' + esc(accentVars() + fontVars()) + '">\n' +
+      buildResumeInner() + '\n</article>\n</body>\n</html>\n';
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function exportHTML() {
+    try {
+      const filename = (slugify(state.personal.fullName) || 'my') + '-resume.html';
+      const html = await buildExportHTML();
+      downloadFile(filename, html, 'text/html;charset=utf-8');
+      toast('HTML file downloaded. Open it in any browser — it prints to A4 too.');
+    } catch (err) {
+      console.error('SJR\'s goldensheet: HTML export failed.', err);
+      toast('Could not create the HTML file. Please try again.');
+    }
+  }
+
+  function printResume() {
+    applyResume(printRoot, false);
+    titleBeforePrint = document.title;
+    document.title = fileBaseName();
+    toast('In the print dialog, choose \u201cSave as PDF\u201d as the destination.');
+    setTimeout(() => {
+      try {
+        window.print();
+      } catch (err) {
+        console.error('SJR\'s goldensheet: print failed.', err);
+        toast('Your browser blocked the print dialog. Use Export HTML and print that file instead.');
+      }
+      if (titleBeforePrint) {
+        document.title = titleBeforePrint;
+        titleBeforePrint = null;
+      }
+    }, 80);
+  }
+
+  window.addEventListener('afterprint', () => {
+    if (titleBeforePrint) {
+      document.title = titleBeforePrint;
+      titleBeforePrint = null;
+    }
+  });
+
+  /* ------------------------------------------------------------------ *
+   *  Editor events
+   * ------------------------------------------------------------------ */
+  function onEditorInput(e) {
+    const el = e.target;
+    if (!el || !el.matches || !el.matches('input, textarea')) return;
+    const field = el.getAttribute('data-field');
+    if (field) {
+      setPath(state, field, el.type === 'checkbox' ? el.checked : el.value);
+      commit();
+      return;
+    }
+    const list = el.getAttribute('data-list');
+    if (list) {
+      const id = el.getAttribute('data-id');
+      const key = el.getAttribute('data-key');
+      const item = Array.isArray(state[list]) ? state[list].find((x) => x.id === id) : null;
+      if (!item) return;
+      item[key] = el.type === 'checkbox' ? el.checked : el.value;
+      if (list === 'experience' && key === 'current') {
+        const entry = el.closest('.entry');
+        const endInput = entry ? entry.querySelector('[data-key="end"]') : null;
+        if (endInput) endInput.disabled = el.checked;
+      }
+      commit();
+    }
+  }
+
+  function onEditorClick(e) {
+    const removeFont = e.target.closest('[data-font-remove]');
+    if (removeFont) {
+      const fontId = removeFont.getAttribute('data-font-remove') || '';
+      if (fontId.indexOf('google:') === 0) removeGoogleFont(fontId);
+      else if (fontId.indexOf('custom:') === 0) removeCustomFont(fontId);
+      return;
+    }
+
+    const quickFont = e.target.closest('#fontQuick button');
+    if (quickFont) {
+      addGoogleFont(quickFont.getAttribute('data-google-family') || '');
+      return;
+    }
+
+    const addBtn = e.target.closest('[data-add]');
+    if (addBtn) { addEntry(addBtn.getAttribute('data-add')); return; }
+
+    const rm = e.target.closest('[data-action="remove"]');
+    if (rm) { removeEntry(rm.getAttribute('data-list'), rm.getAttribute('data-id')); return; }
+
+    const secBtn = e.target.closest('[data-sec-action]');
+    if (secBtn) { handleSectionAction(secBtn.getAttribute('data-sec-action'), secBtn.getAttribute('data-key')); return; }
+
+    const tplBtn = e.target.closest('[data-template]');
+    if (tplBtn) {
+      state.template = tplBtn.getAttribute('data-template');
+      updateDesignUI();
+      commit();
+      return;
+    }
+
+    const swatch = e.target.closest('.swatch[data-accent]');
+    if (swatch) {
+      state.accent = swatch.getAttribute('data-accent').toLowerCase();
+      updateDesignUI();
+      commit();
+      return;
+    }
+
+    const densityBtn = e.target.closest('[data-density]');
+    if (densityBtn) {
+      state.density = densityBtn.getAttribute('data-density');
+      updateDesignUI();
+      commit();
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Tabs & mobile views
+   * ------------------------------------------------------------------ */
+  function showTab(name) {
+    $$('.tab').forEach((b) => {
+      const on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === 'pane-' + name));
+  }
+
+  function setMobileView(view) {
+    workspace.classList.remove('view-content', 'view-design', 'view-preview');
+    workspace.classList.add('view-' + view);
+    $$('.mnav-btn').forEach((b) => {
+      const on = b.getAttribute('data-view') === view;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (view === 'content' || view === 'design') showTab(view);
+    if (view === 'preview') {
+      const active = $('.tab.active');
+      if (active) showTab(active.getAttribute('data-tab'));
+    }
+    requestAnimationFrame(() => { updatePageInfo(); fitPreview(); });
+  }
+
+  function wireTabs() {
+    $$('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.getAttribute('data-tab');
+        showTab(name);
+        if (window.matchMedia('(max-width: 900px)').matches) setMobileView(name);
+      });
+    });
+    $$('.mnav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setMobileView(btn.getAttribute('data-view')));
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Replace state (sample / clear)
+   * ------------------------------------------------------------------ */
+  function afterStateReplaced() {
+    syncStaticFields();
+    renderAllLists();
+    updateDesignUI();
+    renderPreview();
+    saveNow();
+  }
+
+  function carryFontLibrary(from, to) {
+    to.font = from.font || 'auto';
+    to.googleFonts = (from.googleFonts || []).map((f) => Object.assign({}, f));
+    to.customFonts = (from.customFonts || []).map((f) => Object.assign({}, f, { faces: (f.faces || []).map((x) => Object.assign({}, x)) }));
+    return to;
+  }
+
+  function loadSample() {
+    if (!window.confirm('Replace your current content with the sample resume? This cannot be undone.')) return;
+    state = carryFontLibrary(state, sampleState());
+    afterStateReplaced();
+    toast('Sample resume loaded. Change any field to make it yours.');
+  }
+
+  function clearAll() {
+    if (!window.confirm('Clear all resume content? This cannot be undone.')) return;
+    state = carryFontLibrary(state, blankState());
+    afterStateReplaced();
+    toast('Cleared. Start with your name and contact details.');
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Init
+   * ------------------------------------------------------------------ */
+  async function init() {
+    let stored = null;
+    try { stored = localStorage.getItem(STORAGE_KEY); } catch (err) { console.warn('SJR\'s goldensheet: localStorage is unavailable.', err); }
+    let parsed = null;
+    if (stored) {
+      try { parsed = JSON.parse(stored); } catch (err) { console.warn('SJR\'s goldensheet: saved data was unreadable; loading sample instead.', err); }
+    }
+    state = parsed ? normalizeState(parsed) : sampleState();
+
+    syncStaticFields();
+    renderAllLists();
+    updateDesignUI();
+    wireTabs();
+    setMobileView('content');
+
+    editorPanel.addEventListener('input', onEditorInput);
+    editorPanel.addEventListener('click', onEditorClick);
+
+    customAccent.addEventListener('input', () => {
+      state.accent = /^#[0-9a-f]{6}$/i.test(customAccent.value) ? customAccent.value.toLowerCase() : state.accent;
+      updateDesignUI();
+      commit();
+    });
+
+    $('#btnHtml').addEventListener('click', exportHTML);
+    $('#btnPdf').addEventListener('click', printResume);
+    $('#btnSample').addEventListener('click', loadSample);
+    $('#btnClear').addEventListener('click', clearAll);
+
+    const dlgAbout = $('#dlgAbout');
+    const dlgCredits = $('#dlgCredits');
+    const openInfoDialog = (dlg) => {
+      if (!dlg) return;
+      if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); }
+      else dlg.setAttribute('open', '');
+    };
+    $('#btnAbout').addEventListener('click', () => openInfoDialog(dlgAbout));
+    $('#btnCredits').addEventListener('click', () => openInfoDialog(dlgCredits));
+    [dlgAbout, dlgCredits].forEach((dlg) => {
+      if (!dlg) return;
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', () => { const trigger = dlg.id === 'dlgAbout' ? $('#btnAbout') : $('#btnCredits'); if (trigger) trigger.focus(); });
+    });
+
+    fontSelect.addEventListener('change', onFontSelectChange);
+    btnAddGoogleFont.addEventListener('click', addGoogleFontFromInput);
+    googleFontInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addGoogleFontFromInput(); } });
+    fontFile.addEventListener('change', () => {
+      const files = fontFile.files;
+      handleFontFiles(files).finally(() => { fontFile.value = ''; });
+    });
+
+    $('#zoomIn').addEventListener('click', () => { zoom = Math.min(1.6, (zoom == null ? fitScale : zoom) + 0.1); fitPreview(); });
+    $('#zoomOut').addEventListener('click', () => { zoom = Math.max(0.3, (zoom == null ? fitScale : zoom) - 0.1); fitPreview(); });
+    $('#zoomFit').addEventListener('click', () => { zoom = null; fitPreview(); });
+
+    window.addEventListener('resize', () => { requestAnimationFrame(fitPreview); });
+    window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
+
+    renderPreview();
+    if (!parsed) saveNow();
+
+    Promise.all([hydrateGoogleFonts(), hydrateCustomFonts()]).then((results) => {
+      renderFontUI();
+      renderPreview();
+      saveNow();
+      if (results[0] || results[1]) setFontMsg('Some saved fonts could not be loaded (you may be offline). Your resume is using a fallback font until they load.', 'warning');
+    }).catch((err) => {
+      console.warn('SJR\'s goldensheet: font reload problem.', err);
+      setFontMsg('Some saved fonts could not be reloaded: ' + (err && err.message ? err.message : 'unknown error'), 'warning');
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { renderPreview(); }).catch(() => {});
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
